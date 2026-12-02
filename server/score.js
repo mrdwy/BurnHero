@@ -9,7 +9,9 @@ import { dailyXp } from "./rules/growth.js";
 export const slots = ["breakfast", "lunch", "dinner", "scale"];
 export const sharing = z.array(z.enum([...slots, "weight", "band"])).max(6);
 const amount = (max) => z.number().min(0).max(max).optional();
-const profile = ProfileSchema.omit({ name: true, cls: true });
+const profile = ProfileSchema.omit({ name: true, cls: true }).extend({
+  age: ProfileSchema.shape.age.min(18),
+});
 const mealCalories = MealEntrySchema.shape.total_kcal.optional();
 export const report = z.strictObject({
   profile: profile.optional(),

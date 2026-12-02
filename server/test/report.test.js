@@ -33,7 +33,7 @@ test("上报保留默认值、简化资料、数字餐食和嵌套未知字段�
   assert.equal(report.safeParse({ extra: true }).success, false);
 });
 
-const profileFields = ["age", "height", "startWeight", "targetWeight", "workoutDays"];
+const profileFields = ["height", "startWeight", "targetWeight", "workoutDays"];
 for (const field of profileFields) {
   test(`上报资料 ${field} 复用共享字段规则`, () => {
     for (const value of [9, 10, 17, 18, 19, 20, 24, 25, 99, 100, 101, 110, 250, 300, 301, 350]) {
@@ -44,6 +44,16 @@ for (const field of profileFields) {
     }
   });
 }
+
+test("上报资料 age 保持 18 岁产品策略下限（共享包仍为 10-100）", () => {
+  assert.equal(ProfileSchema.shape.age.safeParse(10).success, true);
+  assert.equal(ProfileSchema.shape.age.safeParse(17).success, true);
+  assert.equal(report.safeParse({ profile: { ...profile, age: 10 } }).success, false);
+  assert.equal(report.safeParse({ profile: { ...profile, age: 17 } }).success, false);
+  assert.equal(report.safeParse({ profile: { ...profile, age: 18 } }).success, true);
+  assert.equal(report.safeParse({ profile: { ...profile, age: 100 } }).success, true);
+  assert.equal(report.safeParse({ profile: { ...profile, age: 101 } }).success, false);
+});
 
 test("上报拒绝越界体重并保留原有餐食、手环、训练、分享限制", () => {
   for (const weight of [20, 300]) assert.equal(report.safeParse({ weight }).success, true);
