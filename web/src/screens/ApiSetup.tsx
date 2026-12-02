@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IonContent, IonPage } from '@ionic/react';
 import { setState, useStore } from '../store';
 import { Panel, Title } from '../components/ui';
 import { validApiConfig } from '../validate';
@@ -29,5 +30,11 @@ export function ApiConfiguration() {
 }
 
 export default function ApiSetup() {
-  return <div className="screen" style={{ paddingBottom: 24 }}><Panel className="col"><h1>连接你的 AI 教练</h1><span>填写 API 后即可上传截图，直接交给模型处理。</span></Panel><ApiConfiguration /></div>;
+  return (
+    <IonPage>
+      <IonContent>
+        <div className="screen" style={{ paddingBottom: 24 }}><Panel className="col"><h1>连接你的 AI 教练</h1><span>填写 API 后即可上传截图，直接交给模型处理。</span></Panel><ApiConfiguration /></div>
+      </IonContent>
+    </IonPage>
+  );
 }

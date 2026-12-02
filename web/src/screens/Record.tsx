@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IonContent, IonPage } from '@ionic/react';
 import type { Go } from '../App';
 import { day, dayMut, previousWeight, setState, today, useStore } from '../store';
 import { MEAL_LABEL, recordCount, smallReward, todayTotals, RewardResult } from '../game';
@@ -47,7 +48,9 @@ export default function Record({ go }: { go: Go }) {
   };
 
   return (
-    <div className="screen">
+    <IonPage>
+      <IonContent>
+        <div className="screen">
       <Panel className="row between">
         <h1>记录中心</h1>
         <span className="chip">{t.slice(5).replace('-', '/')}</span>
@@ -146,6 +149,8 @@ export default function Record({ go }: { go: Go }) {
         </Modal>
       )}
       {reward && <RewardModal r={reward} onClose={() => setReward(null)} />}
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

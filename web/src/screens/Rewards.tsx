@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IonContent, IonPage } from '@ionic/react';
 import { day, latestWeight, setState, useStore } from '../store';
 import { SHOP, badges, openDailyChest } from '../game';
 import { Ico, Modal, Panel, Title, toast } from '../components/ui';
@@ -27,7 +28,9 @@ export default function Rewards() {
   };
 
   return (
-    <div className="screen">
+    <IonPage>
+      <IonContent>
+        <div className="screen">
       <div className="row" style={{ justifyContent: 'center' }}>
         <span className="chip" style={{ fontSize: 'var(--fs-m)' }}><Ico n="coin" s={22} /> {s.hero.coins}</span>
         <span className="chip" style={{ fontSize: 'var(--fs-m)' }}><Ico n="gem" s={20} /> {s.hero.gems}</span>
@@ -99,6 +102,8 @@ export default function Rewards() {
           </Panel>
         </Modal>
       )}
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

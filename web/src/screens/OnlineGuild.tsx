@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from "@ionic/react";
 import { useStore, today } from "../store";
 import {
   request,
@@ -59,7 +60,7 @@ function Media({ s, id }: { s: Session; id: string }) {
     />
   ) : null;
 }
-export default function OnlineGuild({ go }: { go?: Go } = {}) {
+export default function OnlineGuild({ go: _go }: { go?: Go } = {}) {
   const state = useStore((x) => x),
     [s, session] = useState<Session | null>(readSession),
     [origin, address] = useState(
@@ -241,12 +242,17 @@ export default function OnlineGuild({ go }: { go?: Go } = {}) {
     </button>
   );
   return (
-    <section className="screen col">
-      <div className="row between">
-        {go ? <button className="btn ghost small" aria-label="返回" onClick={() => go("char")}>←</button> : <span style={{ width: 40 }} />}
-        <h1>线上战队</h1>
-        <span style={{ width: 40 }} />
-      </div>
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/char" text="" />
+          </IonButtons>
+          <IonTitle>线上战队</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
+        <section className="screen col">
       <p role="status">{msg}</p>
       {!s ? (
         <>
@@ -454,6 +460,8 @@ export default function OnlineGuild({ go }: { go?: Go } = {}) {
           </button>
         </>
       )}
-    </section>
+        </section>
+      </IonContent>
+    </IonPage>
   );
 }

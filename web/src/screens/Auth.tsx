@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IonContent, IonPage } from '@ionic/react';
 import { Panel, Title } from '../components/ui';
 import { request } from '../guildClient';
 import { saveSession } from '../session';
@@ -37,7 +38,9 @@ export default function Auth() {
   };
 
   return (
-    <div className="screen" style={{ paddingBottom: 24 }}>
+    <IonPage>
+      <IonContent>
+        <div className="screen" style={{ paddingBottom: 24 }}>
       <Panel className="col center">
         <h1>燃脂勇者</h1>
         <span className="small dim">{register ? '先创建勇者账号，打卡和战队数据会跟着账号走。' : '欢迎回来，登录后继续冒险。'}</span>
@@ -56,6 +59,8 @@ export default function Auth() {
         {error && <div role="alert" className="err">{error}</div>}
         <button className="btn big" type="submit" disabled={!valid || busy}>{busy ? '请稍候…' : register ? '注册并开始' : '登录'}</button>
       </form>
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

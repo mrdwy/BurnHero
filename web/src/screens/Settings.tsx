@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
 import type { Go } from '../App';
 import { getState, resetAll, setState, useStore } from '../store';
 import { Panel, Title, toast } from '../components/ui';
@@ -6,7 +7,7 @@ import { ApiConfiguration } from './ApiSetup';
 import { clearSession, useSession } from '../session';
 import { isStandaloneApp } from '../platform';
 
-export default function Settings({ go }: { go: Go }) {
+export default function Settings({ go, backHref = '/char' }: { go: Go; backHref?: string }) {
   const motion = useStore((s) => s.prefs?.motion !== false);
   const session = useSession();
   const standalone = isStandaloneApp();
@@ -35,12 +36,17 @@ export default function Settings({ go }: { go: Go }) {
   };
 
   return (
-    <div className="screen">
-      <div className="row between">
-        <button className="btn ghost small" aria-label="返回" onClick={() => go('char')}>←</button>
-        <h1>设置</h1>
-        <span style={{ width: 40 }} />
-      </div>
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref={backHref} text="" />
+          </IonButtons>
+          <IonTitle>设置</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
+        <div className="screen">
       <ApiConfiguration />
       <Panel className="col">
         <Title>账号</Title>
@@ -76,6 +82,8 @@ export default function Settings({ go }: { go: Go }) {
         )}
       </Panel>
       <span className="small dim center">像素字体：Fusion Pixel Font（SIL OFL 1.1）</span>
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

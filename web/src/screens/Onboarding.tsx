@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IonContent, IonPage } from '@ionic/react';
 import { getState, latestAssessment, setState } from '../store';
 import { Ico, Panel } from '../components/ui';
 import type { ClassId, Profile } from '../types';
@@ -26,7 +27,9 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="screen" style={{ paddingBottom: 24 }}>
+    <IonPage>
+      <IonContent>
+        <div className="screen" style={{ paddingBottom: 24 }}>
       <Panel className="col center"><h1>完善勇者资料</h1><span className="small dim">测量数据已识别，补充基本资料后生成个人计划。</span></Panel>
       <div className="row between">
         <button className="btn ghost" aria-label="上一个职业" onClick={() => cycle(-1)}>◀</button>
@@ -57,6 +60,8 @@ export default function Onboarding() {
         <label className="field">每周运动天数<input className="input" type="number" step="any" value={p.workoutDays} onChange={num('workoutDays')} /></label>
       </Panel>
       <button className="btn big" onClick={start}>保存资料，查看计划</button>
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

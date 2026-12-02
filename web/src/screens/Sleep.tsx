@@ -1,3 +1,4 @@
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
 import type { Go } from '../App';
 import { addDays, day, today, useStore, weekday } from '../store';
 import { sleepEffect } from '../game';
@@ -22,19 +23,40 @@ export default function Sleep({ go }: { go: Go }) {
 
   if (h?.total_min == null)
     return (
-      <div className="screen">
-        <Panel className="col center" style={{ alignItems: 'center' }}>
-          <Ico n="moon" s={64} />
-          <h2>还没有昨晚的睡眠数据</h2>
-          <span className="dim small">在手环 App 里截一张睡眠页，导入后自动识别。</span>
-          <button className="btn" onClick={() => go('import')}>去导入截图</button>
-        </Panel>
-      </div>
+      <IonPage>
+        <IonHeader>
+          <IonToolbar>
+            <IonButtons slot="start">
+              <IonBackButton defaultHref="/record" text="" />
+            </IonButtons>
+            <IonTitle>睡眠 · 昨晚</IonTitle>
+          </IonToolbar>
+        </IonHeader>
+        <IonContent>
+          <div className="screen">
+            <Panel className="col center" style={{ alignItems: 'center' }}>
+              <Ico n="moon" s={64} />
+              <h2>还没有昨晚的睡眠数据</h2>
+              <span className="dim small">在手环 App 里截一张睡眠页，导入后自动识别。</span>
+              <button className="btn" onClick={() => go('import')}>去导入截图</button>
+            </Panel>
+          </div>
+        </IonContent>
+      </IonPage>
     );
 
   return (
-    <div className="screen">
-      <Panel className="center"><h1>睡眠 · 昨晚</h1></Panel>
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/record" text="" />
+          </IonButtons>
+          <IonTitle>睡眠 · 昨晚</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
+        <div className="screen">
       <div className="row">
         <Panel className="center deep" style={{ padding: 4 }}>
           <Ico n="sleep" s={128} h={Math.round(128 * SLEEP_RATIO)} />
@@ -79,6 +101,8 @@ export default function Sleep({ go }: { go: Go }) {
         </Panel>
       )}
       <span className="small dim center">数据来源：截图导入 {h.importedAt}</span>
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

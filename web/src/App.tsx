@@ -1,4 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Navigate, Route as RouterRoute, Routes, useLocation } from 'react-router-dom';
+import {
+  IonApp,
+  IonLabel,
+  IonRouterOutlet,
+  IonTabBar,
+  IonTabButton,
+  IonTabs,
+  useIonRouter,
+} from '@ionic/react';
+import { IonReactRouter } from '@ionic/react-router';
+import { App as CapApp } from '@capacitor/app';
 import { latestAssessment, useStore } from './store';
 import { apiReady } from './validate';
 import { Ico, Modal, Panel, ToastHost, toast } from './components/ui';
@@ -15,11 +27,10 @@ import Settings from './screens/Settings';
 import ApiSetup from './screens/ApiSetup';
 import BodyCheck from './screens/BodyCheck';
 import VersionNotice from './components/VersionNotice';
-
 import OnlineGuild from './screens/OnlineGuild';
 import Auth from './screens/Auth';
 import { useSession } from './session';
-import { isStandaloneApp } from './platform';
+import { hapticTap, isStandaloneApp } from './platform';
 import {
   consumeNativeSharedImages,
   hasHealthConnectBridge,
@@ -32,37 +43,102 @@ import {
 export type Route = 'onlineGuild' | 'home' | 'char' | 'record' | 'rewards' | 'plan' | 'meal' | 'import' | 'sleep' | 'settings' | 'body';
 export type Go = (r: Route, arg?: string) => void;
 
-export default function App() {
+const TAB_ROOTS = new Set(['/', '/home', '/char', '/record', '/rewards', '/plan']);
+
+const ROUTE_PATH: Record<Route, string> = {
+  home: '/home',
+  char: '/char',
+  record: '/record',
+  rewards: '/rewards',
+  plan: '/plan',
+  meal: '/record/meal',
+  import: '/record/import',
+  sleep: '/record/sleep',
+  settings: '/char/settings',
+  onlineGuild: '/char/onlineGuild',
+  body: '/body',
+};
+
+const SUB_ROUTE_FALLBACK: Record<string, string> = {
+  '/record/meal': '/record',
+  '/record/import': '/record',
+  '/record/sleep': '/record',
+  '/char/settings': '/char',
+  '/char/onlineGuild': '/char',
+  '/body': '/plan',
+  '/setup/settings': '/',
+};
+
+function AppShell() {
   const state = useStore((s) => s);
   const session = useSession();
   const standalone = isStandaloneApp();
   const hasProfile = !!state.profile;
-  const motion = useStore((s) => s.prefs?.motion !== false);
-  const [route, setRoute] = useState<Route>('plan');
-  const [arg, setArg] = useState<string | undefined>();
+  const needsAssessment = !latestAssessment(state);
+  const ionRouter = useIonRouter();
+  const location = useLocation();
+  const pathnameRef = useRef(location.pathname);
+  pathnameRef.current = location.pathname;
+
   const [shareSeq, setShareSeq] = useState(0);
   const [incomingShared, setIncomingShared] = useState<string[] | null>(null);
+
   const go: Go = (r, a) => {
-    setRoute(r);
-    setArg(a);
-    try {
-      window.history.pushState({ burnheroRoute: r, burnheroArg: a }, '');
-    } catch {}
-    window.scrollTo(0, 0);
+    hapticTap();
+    if (r === 'settings' && (needsAssessment || !hasProfile)) {
+      ionRouter.push('/setup/settings', 'forward', 'push');
+      return;
+    }
+    const base = ROUTE_PATH[r];
+    const target = r === 'meal' && a ? `${base}/${encodeURIComponent(a)}` : base;
+    if (TAB_ROOTS.has(target)) {
+      ionRouter.push(target, 'none', 'replace');
+    } else {
+      ionRouter.push(target, 'forward', 'push');
+    }
   };
 
   useEffect(() => {
-    const onPopState = (event: PopStateEvent) => {
-      const next = event.state?.burnheroRoute as Route | undefined;
-      if (next) {
-        setRoute(next);
-        setArg(event.state?.burnheroArg);
-        window.scrollTo(0, 0);
-      }
+    let listenerHandle: { remove: () => Promise<void> } | null = null;
+    let disposed = false;
+
+    if (standalone) {
+      void CapApp.addListener('backButton', () => {})
+        .then((handle) => {
+          if (disposed) void handle.remove();
+          else listenerHandle = handle;
+        })
+        .catch(() => {});
+    }
+
+    const onIonBackButton = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ register?: (priority: number, handler: () => void) => void }>).detail;
+      detail?.register?.(10, () => {
+        const cur = pathnameRef.current;
+        if (!TAB_ROOTS.has(cur)) {
+          if (ionRouter.canGoBack()) {
+            ionRouter.goBack();
+            return;
+          }
+          const fallback = SUB_ROUTE_FALLBACK[cur] ?? (cur.startsWith('/record/meal/') ? '/record' : undefined);
+          if (fallback) {
+            ionRouter.push(fallback, 'back', 'replace');
+            return;
+          }
+        }
+        if (standalone) {
+          void CapApp.exitApp().catch(() => {});
+        }
+      });
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+
+    document.addEventListener('ionBackButton', onIonBackButton);
+    return () => {
+      disposed = true;
+      document.removeEventListener('ionBackButton', onIonBackButton);
+      void listenerHandle?.remove().catch(() => {});
+    };
+  }, [ionRouter, standalone]);
 
   useEffect(() => {
     if (!hasHealthConnectBridge()) return;
@@ -113,27 +189,110 @@ export default function App() {
     }
   }, [incomingShared, state.llm, state.profile]);
 
-  if (!session && !standalone) return <div className="app"><Auth /><ToastHost /></div>;
-  if (!apiReady(state.llm)) return <div className="app"><ApiSetup /><ToastHost /></div>;
-  const needsAssessment = !latestAssessment(state);
-  if ((needsAssessment && route !== 'settings') || route === 'body') return <div className={'app' + (motion ? '' : ' no-motion')}><BodyCheck key={shareSeq} onSettings={() => go('settings')} onDone={() => go('plan')} onCancel={needsAssessment ? undefined : () => go('plan')} /><ToastHost /></div>;
-  if (!hasProfile && route !== 'settings') return (<div className="app"><Onboarding /><ToastHost /></div>);
-  if (needsAssessment || !hasProfile) return <div className="app"><Settings go={(next, value) => go(next === 'char' ? 'plan' : next, value)} /><ToastHost /></div>;
+  if (!session && !standalone) {
+    return (
+      <IonRouterOutlet>
+        <Routes>
+          <RouterRoute path="*" element={<Auth />} />
+        </Routes>
+      </IonRouterOutlet>
+    );
+  }
 
-  const tab = ['meal', 'import', 'sleep'].includes(route) ? 'record' : route === 'settings' ? 'char' : route;
+  if (!apiReady(state.llm)) {
+    return (
+      <IonRouterOutlet>
+        <Routes>
+          <RouterRoute path="*" element={<ApiSetup />} />
+        </Routes>
+      </IonRouterOutlet>
+    );
+  }
+
+  if (needsAssessment || !hasProfile) {
+    return (
+      <IonRouterOutlet>
+        <Routes>
+          <RouterRoute
+            path="/setup/settings"
+            element={<Settings go={(next, value) => go(next === 'char' ? 'plan' : next, value)} backHref="/" />}
+          />
+          <RouterRoute
+            path="*"
+            element={
+              needsAssessment ? (
+                <BodyCheck
+                  key={shareSeq}
+                  onSettings={() => go('settings')}
+                  onDone={() => go('plan')}
+                />
+              ) : (
+                <Onboarding />
+              )
+            }
+          />
+        </Routes>
+      </IonRouterOutlet>
+    );
+  }
+
+  const isBodyRoute = location.pathname === '/body';
+
   return (
-    <div className={'app' + (motion ? '' : ' no-motion')}>
+    <>
       <VersionNotice />
-      {route === 'onlineGuild' && <OnlineGuild go={go} />}
-      {route === 'home' && <Home go={go} />}
-      {route === 'char' && <Character go={go} />}
-      {route === 'rewards' && <Rewards />}
-      {route === 'plan' && <PlanScreen go={go} />}
-      {route === 'record' && <Record go={go} />}
-      {route === 'meal' && <Meal key={shareSeq} go={go} slot={arg} />}
-      {route === 'import' && <Import key={shareSeq} go={go} />}
-      {route === 'sleep' && <Sleep go={go} />}
-      {route === 'settings' && <Settings go={go} />}
+      <IonTabs>
+        <IonRouterOutlet>
+          <Routes>
+            <RouterRoute path="/home" element={<Home go={go} />} />
+            <RouterRoute path="/char" element={<Character go={go} />} />
+            <RouterRoute path="/char/settings" element={<Settings go={go} />} />
+            <RouterRoute path="/char/onlineGuild" element={<OnlineGuild go={go} />} />
+            <RouterRoute path="/record" element={<Record go={go} />} />
+            <RouterRoute path="/record/meal" element={<Meal key={shareSeq} go={go} />} />
+            <RouterRoute path="/record/meal/:slot" element={<Meal key={shareSeq} go={go} />} />
+            <RouterRoute path="/record/import" element={<Import key={shareSeq} go={go} />} />
+            <RouterRoute path="/record/sleep" element={<Sleep go={go} />} />
+            <RouterRoute path="/rewards" element={<Rewards />} />
+            <RouterRoute path="/plan" element={<PlanScreen go={go} />} />
+            <RouterRoute
+              path="/body"
+              element={
+                <BodyCheck
+                  key={shareSeq}
+                  onSettings={() => go('settings')}
+                  onDone={() => go('plan')}
+                  onCancel={() => (ionRouter.canGoBack() ? ionRouter.goBack() : go('plan'))}
+                />
+              }
+            />
+            <RouterRoute path="/" element={<Navigate to="/plan" replace />} />
+            <RouterRoute path="*" element={<Navigate to="/plan" replace />} />
+          </Routes>
+        </IonRouterOutlet>
+        <IonTabBar slot="bottom" className="hero-tabbar" style={isBodyRoute ? { display: 'none' } : undefined}>
+          <IonTabButton tab="home" href="/home" className="hero-tab-btn" onClick={hapticTap}>
+            <Ico n="sword" s={24} />
+            <IonLabel>任务</IonLabel>
+          </IonTabButton>
+          <IonTabButton tab="char" href="/char" className="hero-tab-btn" onClick={hapticTap}>
+            <Ico n="helmet" s={24} />
+            <IonLabel>角色</IonLabel>
+          </IonTabButton>
+          <IonTabButton tab="record" href="/record" className="hero-tab-btn plus-tab" onClick={hapticTap}>
+            <span className="fs-l" style={{ lineHeight: 1 }}>＋</span>
+            <IonLabel>记录</IonLabel>
+          </IonTabButton>
+          <IonTabButton tab="rewards" href="/rewards" className="hero-tab-btn" onClick={hapticTap}>
+            <Ico n="chest" s={24} />
+            <IonLabel>奖励</IonLabel>
+          </IonTabButton>
+          <IonTabButton tab="plan" href="/plan" className="hero-tab-btn" onClick={hapticTap}>
+            <Ico n="scroll" s={24} />
+            <IonLabel>计划</IonLabel>
+          </IonTabButton>
+        </IonTabBar>
+      </IonTabs>
       {incomingShared && incomingShared.length === 1 && (
         <Modal onClose={() => setIncomingShared(null)}>
           <Panel className="col g8">
@@ -145,21 +304,18 @@ export default function App() {
           </Panel>
         </Modal>
       )}
-      <nav className="nav">
-        <NavBtn on={tab === 'home'} icon="sword" label="任务" onClick={() => go('home')} />
-        <NavBtn on={tab === 'char'} icon="helmet" label="角色" onClick={() => go('char')} />
-        <button className={'plus' + (tab === 'record' ? ' on' : '')} onClick={() => go('record')}><span className="fs-xl" style={{ lineHeight: 1 }}>＋</span>记录</button>
-        <NavBtn on={tab === 'rewards'} icon="chest" label="奖励" onClick={() => go('rewards')} />
-        <NavBtn on={tab === 'plan'} icon="scroll" label="计划" onClick={() => go('plan')} />
-      </nav>
-      <ToastHost />
-    </div>
+    </>
   );
 }
 
-const NavBtn = ({ on, icon, label, onClick }: { on: boolean; icon: string; label: string; onClick: () => void }) => (
-  <button className={on ? 'on' : ''} onClick={onClick}>
-    <Ico n={icon} s={28} />
-    {label}
-  </button>
-);
+export default function App() {
+  const motion = useStore((s) => s.prefs?.motion !== false);
+  return (
+    <IonApp className={motion ? '' : 'no-motion'}>
+      <IonReactRouter>
+        <AppShell />
+      </IonReactRouter>
+      <ToastHost />
+    </IonApp>
+  );
+}

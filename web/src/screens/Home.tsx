@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IonContent, IonPage } from '@ionic/react';
 import type { Go } from '../App';
 import { day, dayMut, latestWeight, setState, today, useStore, weekday } from '../store';
 import { bossCheckIn, claimQuest, isManual, power, questProgress, xpNeed, RewardResult } from '../game';
@@ -39,7 +40,9 @@ export default function Home({ go }: { go: Go }) {
   };
 
   return (
-    <div className="screen">
+    <IonPage>
+      <IonContent>
+        <div className="screen">
       <Panel className="row" style={{ alignItems: 'stretch' }}>
         <Ico n={clsSprite(p.cls)} s={64} className="bounce" />
         <div className="grow col" style={{ gap: 4 }}>
@@ -140,6 +143,8 @@ export default function Home({ go }: { go: Go }) {
       )}
 
       {reward && <RewardModal r={reward} onClose={() => setReward(null)} />}
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }
