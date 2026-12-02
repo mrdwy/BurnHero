@@ -1,0 +1,6 @@
+{
+  "name": "burnpal-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["web", "server", "packages/*"]
+}
