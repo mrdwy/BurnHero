@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Go } from '../App';
 import { dayMut, getState, setState, today, useStore } from '../store';
 import { smallReward, RewardResult } from '../game';
 import { recognizeScreenshots, HealthFields } from '../llm';
 import { Ico, Panel, RewardModal, fileToDataUrl, fmtMin } from '../components/ui';
 import type { HealthData } from '../types';
+import { takePendingShared } from '../healthConnect';
 
 type Key = keyof HealthFields;
 const FIELDS: { k: Key; label: string; icon: string; unit: string; kind?: 'min' | 'time' }[] = [
@@ -38,17 +39,27 @@ export default function Import({ go }: { go: Go }) {
     e.target.value = '';
   };
 
-  const run = async () => {
+  const runWith = async (targetImgs: string[]) => {
     setBusy(true);
     setErr('');
     try {
-      setRes(await recognizeScreenshots(getState(), imgs));
+      setRes(await recognizeScreenshots(getState(), targetImgs));
     } catch (e: any) {
       setErr('识别失败：' + e.message);
     } finally {
       setBusy(false);
     }
   };
+
+  const run = () => runWith(imgs);
+
+  useEffect(() => {
+    const shared = takePendingShared('import');
+    if (shared && shared.length > 0) {
+      setImgs(shared);
+      void runWith(shared);
+    }
+  }, []);
 
   const edit = (k: Key, v: string, kind?: string) => {
     if (!res) return;

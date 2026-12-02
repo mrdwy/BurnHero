@@ -10,6 +10,8 @@ import {
   type Session,
 } from "../guildClient";
 import { clearSession, readSession, saveSession } from "../session";
+import { DEFAULT_GUILD_SERVER, isStandaloneApp } from "../platform";
+import type { Go } from "../App";
 const labels: Record<string, string> = {
   breakfast: "早餐照片",
   lunch: "午餐照片",
@@ -57,11 +59,11 @@ function Media({ s, id }: { s: Session; id: string }) {
     />
   ) : null;
 }
-export default function OnlineGuild() {
+export default function OnlineGuild({ go }: { go?: Go } = {}) {
   const state = useStore((x) => x),
     [s, session] = useState<Session | null>(readSession),
     [origin, address] = useState(
-      localStorage.getItem("guild-server") || location.origin,
+      localStorage.getItem("guild-server") || (isStandaloneApp() ? DEFAULT_GUILD_SERVER : location.origin),
     ),
     [login, account] = useState(""),
     [pw, password] = useState("");
@@ -240,7 +242,11 @@ export default function OnlineGuild() {
   );
   return (
     <section className="screen col">
-      <h1>线上战队</h1>
+      <div className="row between">
+        {go ? <button className="btn ghost small" aria-label="返回" onClick={() => go("char")}>←</button> : <span style={{ width: 40 }} />}
+        <h1>线上战队</h1>
+        <span style={{ width: 40 }} />
+      </div>
       <p role="status">{msg}</p>
       {!s ? (
         <>

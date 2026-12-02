@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Go } from '../App';
 import { day, dayMut, getState, setState, useStore } from '../store';
 import { MEAL_LABEL, smallReward, RewardResult } from '../game';
 import { recognizeMeal, MealResult } from '../llm';
 import { Bar, Ico, Panel, RewardModal, fileToDataUrl } from '../components/ui';
 import type { MealSlot } from '../types';
+import { takePendingShared } from '../healthConnect';
 
 export default function Meal({ go, slot: init }: { go: Go; slot?: string }) {
   const guess: MealSlot = (() => {
@@ -28,17 +29,27 @@ export default function Meal({ go, slot: init }: { go: Go; slot?: string }) {
     e.target.value = '';
   };
 
-  const recognize = async () => {
+  const recognizeWith = async (targetImg?: string, targetText = text) => {
     setBusy(true);
     setErr('');
     try {
-      setRes(await recognizeMeal(getState(), slot, text, img));
+      setRes(await recognizeMeal(getState(), slot, targetText, targetImg));
     } catch (e: any) {
       setErr('识别失败：' + e.message);
     } finally {
       setBusy(false);
     }
   };
+
+  const recognize = () => recognizeWith(img, text);
+
+  useEffect(() => {
+    const shared = takePendingShared('meal');
+    if (shared && shared[0]) {
+      setImg(shared[0]);
+      void recognizeWith(shared[0], '');
+    }
+  }, []);
 
 
   const editKcal = (i: number, raw: string) => {

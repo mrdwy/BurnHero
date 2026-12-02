@@ -1,20 +1,37 @@
 import { useState } from 'react';
 import type { Go } from '../App';
 import { getState, resetAll, setState, useStore } from '../store';
-import { Panel, Title } from '../components/ui';
+import { Panel, Title, toast } from '../components/ui';
 import { ApiConfiguration } from './ApiSetup';
-import { clearSession } from '../session';
+import { clearSession, useSession } from '../session';
+import { isStandaloneApp } from '../platform';
 
 export default function Settings({ go }: { go: Go }) {
   const motion = useStore((s) => s.prefs?.motion !== false);
+  const session = useSession();
+  const standalone = isStandaloneApp();
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const exportData = () => {
-    const blob = new Blob([JSON.stringify({ ...getState(), llm: { ...getState().llm, apiKey: '' } }, null, 2)], { type: 'application/json' });
+  const exportData = async () => {
+    const filename = `燃脂勇者-备份-${new Date().toISOString().slice(0, 10)}.json`;
+    const json = JSON.stringify({ ...getState(), llm: { ...getState().llm, apiKey: '' } }, null, 2);
+    if (standalone && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        const file = new File([json], filename, { type: 'application/json' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: filename, files: [file] });
+          return;
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+    }
+    const blob = new Blob([json], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `燃脂勇者-备份-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = filename;
     a.click();
+    if (standalone) toast('备份已生成');
   };
 
   return (
@@ -27,8 +44,17 @@ export default function Settings({ go }: { go: Go }) {
       <ApiConfiguration />
       <Panel className="col">
         <Title>账号</Title>
-        <span className="small dim">退出后回到登录页，本机的角色和记录不会删除。</span>
-        <button className="btn ghost" onClick={clearSession}>退出登录</button>
+        {session ? (
+          <>
+            <span className="small dim">退出后{standalone ? '将断开线上战队连接' : '回到登录页'}，本机的角色和记录不会删除。</span>
+            <button className="btn ghost" onClick={clearSession}>退出登录</button>
+          </>
+        ) : (
+          <>
+            <span className="small dim">当前为单机模式，所有角色与打卡数据保存在手机本地。如需组队讨伐每周 BOSS，可登录线上战队。</span>
+            <button className="btn ghost" onClick={() => go('onlineGuild')}>前往线上战队</button>
+          </>
+        )}
       </Panel>
       <Panel className="col">
         <Title>显示</Title>
