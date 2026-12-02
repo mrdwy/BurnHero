@@ -57,7 +57,7 @@ export default function Settings({ go, backHref = '/home' }: { go: Go; backHref?
           </>
         ) : (
           <>
-            <span className="small dim">当前为单机模式，所有角色与打卡数据保存在手机本地。如需组队讨伐每周 BOSS，可登录线上战队。</span>
+            <span className="small dim">当前为单机模式，所有小窝与打卡数据保存在手机本地。如需组队完成每周旅程，可登录线上战队。</span>
             <button className="btn ghost" onClick={() => go('onlineGuild')}>前往线上战队</button>
           </>
         )}

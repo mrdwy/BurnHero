@@ -16,7 +16,7 @@ const questAttr = (q: Quest): Attr =>
 
 export const MEAL_LABEL: Record<MealSlot, string> = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', snack: '加餐' };
 
-// ---------- 装备 / 商店 ----------
+// ---------- 饰品 / 商店 ----------
 export interface Item {
   id: string;
   name: string;
@@ -133,8 +133,8 @@ function titleFor(s: State) {
   if (st >= 30) return '钢铁意志';
   if (st >= 14) return '自律新星';
   if (st >= 7) return '坚持者';
-  if (s.hero.level >= 5) return '见习骑士';
-  return '新手勇者';
+  if (s.hero.level >= 5) return '暖心伙伴';
+  return '小窝新手';
 }
 
 export function claimQuest(id: string): RewardResult | null {
@@ -195,10 +195,10 @@ export function bossCheckIn(): RewardResult | null {
       s.boss.done = true;
       s.hero.gems += 5;
       res = grant(s, 150, 300, 'wil', 1);
-      res.title = `击败 BOSS：${s.boss.name}（传说宝箱）`;
+      res.title = `完成旅程：${s.boss.name}（传说宝箱）`;
     } else {
       res = grant(s, 10, 5, 'wil', 0);
-      res.title = `BOSS 挑战 ${s.boss.progress}/${s.boss.days}`;
+      res.title = `旅程打卡 ${s.boss.progress}/${s.boss.days}`;
     }
   });
   return res;
@@ -212,14 +212,14 @@ export function badges(s: State) {
   const waterDays = days.filter((d) => d.water >= 8).length;
   const claimed = days.reduce((n, d) => n + d.quests.filter((q) => q.claimed).length, 0);
   return [
-    { name: '初次出征', icon: 'sword', ok: claimed >= 1 },
+    { name: '初次照顾', icon: 'sword', ok: claimed >= 1 },
     { name: '减重2kg', icon: 'scale', ok: lost >= 2 },
     { name: '减重5kg', icon: 'scale', ok: lost >= 5 },
     { name: '七日连胜', icon: 'bolt', ok: s.hero.streak >= 7 },
     { name: '万步行者', icon: 'boot', ok: maxSteps >= 10000 },
     { name: '饮水大师', icon: 'water', ok: waterDays >= 7 },
     { name: '任务达人', icon: 'star', ok: claimed >= 30 },
-    { name: '屠魔者', icon: 'skull', ok: !!s.boss?.done },
+    { name: '旅程达人', icon: 'skull', ok: !!s.boss?.done },
   ];
 }
 

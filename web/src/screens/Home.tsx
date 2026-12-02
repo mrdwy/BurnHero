@@ -10,7 +10,7 @@ import { hasHealthConnectBridge, syncHealthConnectToStore } from '../healthConne
 import { PetCanvas } from '../pet/PetCanvas';
 import { triggerPetAction, usePetState } from '../pet/source';
 import { PET_STAGE_LABEL } from '../pet/types';
-import { hapticTap } from '../platform';
+import { hapticSuccess, hapticTap } from '../platform';
 
 const QUEST_ICON: Record<string, string> = {
   steps: 'mood',
@@ -55,7 +55,7 @@ export default function Home({ go }: { go: Go }) {
   };
 
   const handleDrinkWater = () => {
-    hapticTap();
+    hapticSuccess();
     setState((state) => {
       const entry = dayMut(state);
       entry.water = (Number(entry.water) || 0) + 1;
@@ -74,6 +74,7 @@ export default function Home({ go }: { go: Go }) {
     try {
       const res = await syncHealthConnectToStore();
       if (res.reward) setReward(res.reward);
+      if (res.updatedFields.length) hapticSuccess();
       triggerPetAction('happy', 2400);
       toast(res.updatedFields.length ? `已同步：${res.updatedFields.slice(0, 3).join('、')}` : '暂无新健康数据');
     } catch (e) {
@@ -84,8 +85,8 @@ export default function Home({ go }: { go: Go }) {
   };
 
   const handleTrain = () => {
-    hapticTap();
     if (workoutQuest && !workoutQuest.claimed && isManual(workoutQuest) && questProgress(workoutQuest, d) < workoutQuest.target) {
+      hapticSuccess();
       setState((x) => {
         const qq = dayMut(x).quests.find((y) => y.id === workoutQuest.id);
         if (qq) qq.manualProgress = workoutQuest.target;
@@ -94,12 +95,14 @@ export default function Home({ go }: { go: Go }) {
       toast('训练打卡完成！');
       return;
     }
+    hapticTap();
     go('plan');
   };
 
   const claim = (q: Quest) => {
     const r = claimQuest(q.id);
     if (r) {
+      hapticSuccess();
       setReward(r);
       triggerPetAction('happy', 2400);
     }
@@ -249,7 +252,7 @@ export default function Home({ go }: { go: Go }) {
             </div>
           </Panel>
 
-          {/* 原每日任务列表（合并保留，确保任务与周BOSS可继续领取） */}
+          {/* 原每日任务列表（合并保留，确保任务与每周旅程可继续领取） */}
           {d.quests.length > 0 && (
             <Panel className="col" style={{ gap: 8, padding: 12 }}>
               <span className="pet-fs-16 gold">今日打卡任务</span>
@@ -279,6 +282,7 @@ export default function Home({ go }: { go: Go }) {
                       <button
                         className="btn small pet-btn-12"
                         onClick={() => {
+                          hapticSuccess();
                           setState((x) => {
                             const qq = dayMut(x).quests.find((y) => y.id === q.id);
                             if (qq) qq.manualProgress = q.target;
@@ -306,10 +310,10 @@ export default function Home({ go }: { go: Go }) {
             <Panel className="row boss" style={{ gap: 8, padding: 12 }}>
               <Ico n="bond" s={16} />
               <div className="grow col" style={{ gap: 4 }}>
-                <span className="pet-fs-16" style={{ color: 'var(--accent)' }}>每周挑战: {s.boss.name}</span>
+                <span className="pet-fs-16" style={{ color: 'var(--accent)' }}>每周旅程: {s.boss.name}</span>
                 <span className="pet-fs-12">{s.boss.desc}</span>
                 <Bar v={s.boss.progress} max={s.boss.days} color="var(--accent)" />
-                <span className="pet-fs-12 dim">{s.boss.done ? '已击败！' : `进度 ${s.boss.progress}/${s.boss.days} 天`}</span>
+                <span className="pet-fs-12 dim">{s.boss.done ? '已完成！' : `进度 ${s.boss.progress}/${s.boss.days} 天`}</span>
               </div>
               {s.boss.done ? (
                 <Ico n="chest_16" s={16} />
@@ -320,6 +324,7 @@ export default function Home({ go }: { go: Go }) {
                   onClick={() => {
                     const r = bossCheckIn();
                     if (r) {
+                      hapticSuccess();
                       setReward(r);
                       triggerPetAction('happy', 2400);
                     }

@@ -6,6 +6,7 @@ import { MEAL_LABEL, recordCount, smallReward, todayTotals, RewardResult } from 
 import { Bar, Ico, Modal, Panel, RewardModal, Title, fmtMin, toast } from '../components/ui';
 import type { MealSlot } from '../types';
 import { hasHealthConnectBridge, openHealthConnectSettings, readLastHealthConnectSources, syncHealthConnectToStore } from '../healthConnect';
+import { hapticSuccess } from '../platform';
 
 export default function Record({ go }: { go: Go }) {
   const s = useStore((x) => x);
@@ -28,6 +29,7 @@ export default function Record({ go }: { go: Go }) {
       if (res.sources.length) setHcSources(res.sources.join(' / '));
       if (res.reward) setReward(res.reward);
       if (res.updatedFields.length) {
+        hapticSuccess();
         toast(`已同步：${res.updatedFields.slice(0, 4).join('、')}`);
       } else {
         toast('未读到今日新数据，请确认华为/小米健康已开启共享');
@@ -41,6 +43,7 @@ export default function Record({ go }: { go: Go }) {
 
   const saveWeight = () => {
     const v = +w;
+    hapticSuccess();
     const first = !d.weight;
     setState((x) => void (dayMut(x).weight = Math.round(v * 10) / 10));
     setWeighing(false);
@@ -70,7 +73,7 @@ export default function Record({ go }: { go: Go }) {
           {(Object.keys(MEAL_LABEL) as MealSlot[]).map((k) => {
             const m = d.meals[k];
             return (
-              <Panel key={k} className="row" onClick={() => go('meal', k)} style={{ cursor: 'pointer', padding: 8 }}>
+              <Panel key={k} className="row pressable" onClick={() => go('meal', k)} style={{ padding: 8 }}>
                 <Ico n={m ? 'meal' : 'camera'} s={36} className={m ? '' : 'locked'} />
                 <div className="col" style={{ gap: 0 }}>
                   <span>{MEAL_LABEL[k]} {m && <span className="green">✓</span>}</span>
@@ -108,13 +111,13 @@ export default function Record({ go }: { go: Go }) {
         </div>
       </Panel>
 
-      <Panel className="col" onClick={() => go('sleep')} style={{ cursor: 'pointer' }}>
+      <Panel className="col pressable" onClick={() => go('sleep')}>
         <Title icon="moon">睡眠</Title>
         <div className="row">
           {h?.total_min != null ? (
             <>
               <span>昨晚 <span style={{ fontSize: 'var(--fs-l)' }}>{fmtMin(h.total_min)}</span>{h.score != null && <> 评分 <span className="gold">{h.score}</span></>}</span>
-              <div className="grow row" style={{ gap: 0, height: 14 }}>
+              <div className="grow row" style={{ gap: 0, height: 12 }}>
                 {([['deep_min', 'var(--deep)'], ['light_min', 'var(--water)'], ['rem_min', 'var(--xp)'], ['awake_min', 'var(--accent)']] as const).map(([k, c]) => (
                   <span key={k} style={{ flex: h[k] ?? 0, background: c, height: '100%' }} />
                 ))}

@@ -9,6 +9,7 @@ import { Bar, Ico, Panel, RewardModal, fileToDataUrl } from '../components/ui';
 import type { MealSlot } from '../types';
 import { takePendingShared } from '../healthConnect';
 import { triggerPetAction } from '../pet/source';
+import { hapticSuccess } from '../platform';
 
 export default function Meal({ go, slot: init }: { go: Go; slot?: string }) {
   const { slot: routeSlot } = useParams<{ slot?: string }>();
@@ -72,6 +73,7 @@ export default function Meal({ go, slot: init }: { go: Go; slot?: string }) {
 
   const submit = () => {
     if (!res) return;
+    hapticSuccess();
     const first = !existing;
     setState((s) => {
       dayMut(s).meals[slot] = { ...res, text, at: new Date().toTimeString().slice(0, 5) };

@@ -83,7 +83,11 @@ export async function shrinkImage(dataUrl: string, maxWidth = 1080, maxPixels = 
     canvas.height = Math.round(img.naturalHeight * scale);
     const ctx = canvas.getContext('2d');
     if (!ctx) return dataUrl;
-    ctx.fillStyle = '#fff';
+    const canvasFill =
+      typeof getComputedStyle === 'function'
+        ? getComputedStyle(document.documentElement).getPropertyValue('--canvas-fill').trim()
+        : '';
+    ctx.fillStyle = canvasFill || 'white';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const out = canvas.toDataURL('image/jpeg', 0.85);

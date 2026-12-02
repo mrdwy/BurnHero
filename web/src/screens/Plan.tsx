@@ -5,6 +5,7 @@ import { day, dayMut, getState, latestAssessment, setState, today, useStore } fr
 import { generatePlan } from '../llm';
 import { mergeQuests } from '../game';
 import { Ico, Panel, toast } from '../components/ui';
+import { hapticSuccess, hapticTap } from '../platform';
 
 const TL_ICON: Record<string, string> = { meal: 'meal', water: 'water', workout: 'boot', sleep: 'moon' };
 
@@ -42,6 +43,7 @@ export default function PlanScreen({ go }: { go: Go }) {
   };
 
   const accept = () => {
+    hapticSuccess();
     setState((x) => {
       const dd = dayMut(x);
       if (!dd.plan) return;
@@ -91,7 +93,10 @@ export default function PlanScreen({ go }: { go: Go }) {
             {plan.timeline.map((t, i) => (
               <label key={i} className="row" style={{ borderBottom: '2px dashed var(--parchment-edge)', paddingBottom: 4, minHeight: 44, cursor: 'pointer' }}>
                 <input type="checkbox" checked={!!t.done}
-                  onChange={() => setState((x) => { const tl = dayMut(x).plan!.timeline[i]; tl.done = !tl.done; })} />
+                  onChange={() => {
+                    hapticTap();
+                    setState((x) => { const tl = dayMut(x).plan!.timeline[i]; tl.done = !tl.done; });
+                  }} />
                 <Ico n={TL_ICON[t.type] ?? 'scroll'} s={24} />
                 <span className="grow col" style={{ gap: 0 }}>
                   <span className="row between small" style={{ gap: 8 }}>
@@ -104,7 +109,7 @@ export default function PlanScreen({ go }: { go: Go }) {
             ))}
           </Panel></div>
           {plan.boss && (!s.boss || s.boss.done) && (
-            <Panel className="row boss"><Ico n="skull" s={40} /><span>新 BOSS：<span style={{ color: 'var(--accent)' }}>{plan.boss.name}</span> · {plan.boss.desc}（{plan.boss.days} 天）</span></Panel>
+            <Panel className="row boss"><Ico n="skull" s={40} /><span>新旅程：<span style={{ color: 'var(--accent)' }}>{plan.boss.name}</span> · {plan.boss.desc}（{plan.boss.days} 天）</span></Panel>
           )}
           <Panel className="col">
             <span className="small dim">今日任务（{plan.quests.length}）</span>

@@ -38,7 +38,7 @@ export default function Onboarding() {
       </div>
       <div className="grid3">
         {CLASSES.map((c) => (
-          <Panel key={c.id} className={'center col ' + (c.id === p.cls ? 'sel' : '')} onClick={() => setP({ ...p, cls: c.id })} style={{ alignItems: 'center', cursor: 'pointer' }}>
+          <Panel key={c.id} className={'center col pressable ' + (c.id === p.cls ? 'sel' : '')} onClick={() => setP({ ...p, cls: c.id })} style={{ alignItems: 'center' }}>
             <Ico n={c.sprite} s={48} />
             <span>{c.name}</span>
             <span className="xs dim">({c.desc})</span>
@@ -46,7 +46,7 @@ export default function Onboarding() {
         ))}
       </div>
       <Panel className="col">
-        <label className="field">昵称<input className="input" value={p.name} placeholder="勇者小白" onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
+        <label className="field">昵称<input className="input" value={p.name} placeholder="小窝主人" onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
         <label className="field">性别
           <div className="tabs">
             <button className={p.sex === 'male' ? 'on' : ''} onClick={() => setP({ ...p, sex: 'male' })}>男</button>

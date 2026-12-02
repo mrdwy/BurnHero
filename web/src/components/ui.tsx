@@ -89,7 +89,7 @@ export function RewardModal({ r, onClose }: { r: RewardResult; onClose: () => vo
           {r.drop && (
             <div className="row">
               <Ico n={r.drop.icon} s={28} />
-              <span className="grow">掉落：{r.drop.name}</span>
+              <span className="grow">获得饰品：{r.drop.name}</span>
               <span className="tag" style={{ background: RARITY_COLOR[r.drop.rarity] }}>{RARITY_LABEL[r.drop.rarity]}</span>
             </div>
           )}

@@ -390,9 +390,9 @@ export default function OnlineGuild({ go: _go }: { go?: Go } = {}) {
               {boss && (
                 <>
                   <p>
-                    本周 BOSS 剩余 {boss.remaining.toFixed(1)} / {boss.hp}
+                    本周旅程剩余 {boss.remaining.toFixed(1)} / {boss.hp}
                   </p>
-                  {btn("结算本周 BOSS", async () => {
+                  {btn("结算本周旅程", async () => {
                     const r = await (
                       await request(s, `/boss/${boss.week}/settle`, "POST", {})
                     ).json();

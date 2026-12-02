@@ -3,6 +3,7 @@ import { IonContent, IonPage } from '@ionic/react';
 import { day, latestWeight, setState, useStore } from '../store';
 import { SHOP, badges, openDailyChest } from '../game';
 import { Ico, Modal, Panel, Title, toast } from '../components/ui';
+import { hapticSuccess } from '../platform';
 
 export default function Rewards() {
   const s = useStore((x) => x);
@@ -20,6 +21,7 @@ export default function Rewards() {
 
   const buy = (id: string, cost: number, name: string) => {
     if (s.hero.coins < cost) return toast('爪印币不足');
+    hapticSuccess();
     setState((x) => {
       x.hero.coins -= cost;
       x.tickets[id] = (x.tickets[id] ?? 0) + 1;
@@ -42,7 +44,19 @@ export default function Rewards() {
           <h2>每日宝箱</h2>
           <span className={canOpen ? 'green' : 'dim small'}>{d.chestOpened ? '今日已开启' : canOpen ? '已可开启' : '完成任意 1 个任务后解锁'}</span>
         </div>
-        <button className="btn" disabled={!canOpen} onClick={() => setChest(openDailyChest())}>开启</button>
+        <button
+          className="btn"
+          disabled={!canOpen}
+          onClick={() => {
+            const opened = openDailyChest();
+            if (opened) {
+              hapticSuccess();
+              setChest(opened);
+            }
+          }}
+        >
+          开启
+        </button>
       </Panel>
 
       <Panel className="col">
@@ -97,7 +111,7 @@ export default function Rewards() {
             <Ico n="chest_lg" s={120} />
             <span style={{ fontSize: 'var(--fs-l)' }}><Ico n="paw_coin" s={16} /> +{chest.coins} 爪印币</span>
             {chest.gems > 0 && <span className="fs-l row"><Ico n="gem" s={24} /> +{chest.gems} 宝石</span>}
-            {chest.drop && <span style={{ fontSize: 'var(--fs-m)' }}><Ico n={chest.drop.icon} s={24} /> 掉落：{chest.drop.name}</span>}
+            {chest.drop && <span style={{ fontSize: 'var(--fs-m)' }}><Ico n={chest.drop.icon} s={24} /> 获得饰品：{chest.drop.name}</span>}
             <button className="btn big" onClick={() => setChest(null)}>收下</button>
           </Panel>
         </Modal>

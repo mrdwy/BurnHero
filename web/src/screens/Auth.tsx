@@ -6,7 +6,7 @@ import { saveSession } from '../session';
 
 const ACCOUNT = /^([^\s@]+@[^\s@]+\.[^\s@]+|\+?[1-9]\d{7,14})$/;
 
-// 首屏：注册或登录勇者账号。成功后进入 API 配置和身体评估。
+// 首屏：注册或登录小窝账号。成功后进入 API 配置和身体评估。
 export default function Auth() {
   const [mode, setMode] = useState<'login' | 'register'>('register');
   const [login, setLogin] = useState('');

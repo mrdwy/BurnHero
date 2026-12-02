@@ -139,7 +139,7 @@ export function PetCanvas({ action, motion = true, onTap }: PetCanvasProps) {
       parent: el,
       width: BASE_W,
       height: BASE_H,
-      backgroundColor: '#1B1F3B',
+      transparent: true,
       pixelArt: true,
       roundPixels: true,
       render: {
