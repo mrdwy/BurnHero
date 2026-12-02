@@ -340,3 +340,114 @@ input[type='time']::-webkit-calendar-picker-indicator { filter: invert(0.9); }
 /* 角色舞台 */
 .stage { position: relative; display: flex; justify-content: center; align-items: flex-end; }
 .stage .base { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
+
+/* 宠物小窝页面与底部导航像素令牌（零圆角、硬阴影、字号 8/12/16/24、间距 4 的倍数） */
+.pet-fs-8 { font-size: 8px; line-height: 12px; }
+.pet-fs-12 { font-size: 12px; line-height: 16px; }
+.pet-fs-16 { font-size: 16px; line-height: 24px; }
+.pet-fs-24 { font-size: 24px; line-height: 28px; }
+
+.pet-home-screen,
+.pet-home-screen *,
+.pet-tabbar,
+.pet-tabbar * {
+  border-radius: 0 !important;
+}
+
+.pet-btn-12 {
+  font-size: 12px;
+  min-height: 44px;
+  padding: 4px 12px;
+}
+
+ion-tab-bar.pet-tabbar {
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  gap: 4px;
+}
+.pet-tabbar ion-tab-button.hero-tab-btn {
+  font-size: 12px;
+  padding: 4px;
+  box-shadow: 2px 2px 0 var(--outline);
+}
+.pet-tabbar ion-tab-button.hero-tab-btn ion-label {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.pet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--outline);
+  border: 2px solid var(--panel-hi);
+  white-space: nowrap;
+}
+.pet-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: var(--accent);
+  color: var(--outline);
+  white-space: nowrap;
+}
+.pet-stage-box {
+  position: relative;
+  width: 100%;
+  min-height: 208px;
+  background: var(--bg);
+  border: 2px solid var(--outline);
+  box-shadow: 2px 2px 0 var(--outline);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+.pet-stage-canvas {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.pet-stage-canvas canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.pet-stage-badge {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 4px 8px;
+  background: var(--outline);
+  border: 2px solid var(--panel-hi);
+  color: var(--dim);
+  pointer-events: none;
+}
+.pet-diary-bubble {
+  background: var(--outline);
+  border: 2px solid var(--text);
+  box-shadow: 2px 2px 0 var(--outline);
+  padding: 8px 12px;
+  color: var(--text);
+}
+.pet-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pet-stat-card {
+  background: var(--outline);
+  border: 2px solid var(--panel-hi);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pet-care-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--outline);
+  border: 2px solid var(--panel-hi);
+}

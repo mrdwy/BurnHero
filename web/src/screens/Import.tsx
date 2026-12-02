@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
 import type { Go } from '../App';
 import { dayMut, getState, setState, today, useStore } from '../store';
@@ -7,6 +8,7 @@ import { recognizeScreenshots, HealthFields } from '../llm';
 import { Ico, Panel, RewardModal, fileToDataUrl, fmtMin } from '../components/ui';
 import type { HealthData } from '../types';
 import { takePendingShared } from '../healthConnect';
+import { triggerPetAction } from '../pet/source';
 
 type Key = keyof HealthFields;
 const FIELDS: { k: Key; label: string; icon: string; unit: string; kind?: 'min' | 'time' }[] = [
@@ -25,6 +27,7 @@ const FIELDS: { k: Key; label: string; icon: string; unit: string; kind?: 'min' 
 ];
 
 export default function Import({ go }: { go: Go }) {
+  const fromHome = useLocation().search.includes('from=home');
   const had = useStore((s) => !!s.days[today()]?.health);
   const [imgs, setImgs] = useState<string[]>([]);
   const [res, setRes] = useState<{ date: string | null; fields: Partial<HealthFields> } | null>(null);
@@ -79,8 +82,9 @@ export default function Import({ go }: { go: Go }) {
       const d = dayMut(s);
       d.health = { ...(d.health ?? {}), ...h };
     });
+    triggerPetAction('happy', 4000);
     if (!had) setReward(smallReward('导入健康数据', 10, 5, 'end'));
-    else go('record');
+    else go(fromHome ? 'home' : 'record');
   };
 
   const shown = res ? FIELDS.filter((f) => res.fields[f.k]?.value != null) : [];
@@ -91,7 +95,7 @@ export default function Import({ go }: { go: Go }) {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/record" text="" />
+            <IonBackButton defaultHref={fromHome ? '/home' : '/record'} text="" />
           </IonButtons>
           <IonTitle>截图导入</IonTitle>
         </IonToolbar>
@@ -150,7 +154,7 @@ export default function Import({ go }: { go: Go }) {
           <button className="btn ghost" onClick={run} disabled={busy}>重新识别</button>
         </>
       )}
-      {reward && <RewardModal r={reward} onClose={() => { setReward(null); go('record'); }} />}
+      {reward && <RewardModal r={reward} onClose={() => { setReward(null); go(fromHome ? 'home' : 'record'); }} />}
         </div>
       </IonContent>
     </IonPage>

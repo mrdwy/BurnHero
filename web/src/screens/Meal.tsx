@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
 import type { Go } from '../App';
 import { day, dayMut, getState, setState, useStore } from '../store';
@@ -8,9 +8,11 @@ import { recognizeMeal, MealResult } from '../llm';
 import { Bar, Ico, Panel, RewardModal, fileToDataUrl } from '../components/ui';
 import type { MealSlot } from '../types';
 import { takePendingShared } from '../healthConnect';
+import { triggerPetAction } from '../pet/source';
 
 export default function Meal({ go, slot: init }: { go: Go; slot?: string }) {
   const { slot: routeSlot } = useParams<{ slot?: string }>();
+  const fromHome = useLocation().search.includes('from=home');
   const initialArg = init ?? routeSlot;
   const guess: MealSlot = (() => {
     const h = new Date().getHours();
@@ -74,8 +76,9 @@ export default function Meal({ go, slot: init }: { go: Go; slot?: string }) {
     setState((s) => {
       dayMut(s).meals[slot] = { ...res, text, at: new Date().toTimeString().slice(0, 5) };
     });
+    triggerPetAction('eat', 4000);
     if (first) setReward(smallReward(`提交${MEAL_LABEL[slot]}`, 15, 5, 'wil'));
-    else go('record');
+    else go(fromHome ? 'home' : 'record');
   };
 
   const macro = res ? res.protein_g + res.carb_g + res.fat_g || 1 : 1;
@@ -85,7 +88,7 @@ export default function Meal({ go, slot: init }: { go: Go; slot?: string }) {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/record" text="" />
+            <IonBackButton defaultHref={fromHome ? '/home' : '/record'} text="" />
           </IonButtons>
           <IonTitle>提交餐饮 · {MEAL_LABEL[slot]}</IonTitle>
         </IonToolbar>
@@ -152,10 +155,10 @@ export default function Meal({ go, slot: init }: { go: Go; slot?: string }) {
                   <div className="dialog">{res.comment}</div>
                 </div>
               )}
-              <button className="btn big" onClick={submit}>确认提交{!existing && '  +15 战力'}</button>
+              <button className="btn big" onClick={submit}>确认提交{!existing && '  +15 羁绊'}</button>
             </>
           )}
-          {reward && <RewardModal r={reward} onClose={() => { setReward(null); go('record'); }} />}
+          {reward && <RewardModal r={reward} onClose={() => { setReward(null); go(fromHome ? 'home' : 'record'); }} />}
         </div>
       </IonContent>
     </IonPage>

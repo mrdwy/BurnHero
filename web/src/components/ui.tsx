@@ -3,8 +3,14 @@ import type { RewardResult } from '../game';
 import { RARITY_COLOR, RARITY_LABEL } from '../game';
 import { day, previousWeight, useStore } from '../store';
 
-/** 素材网格边长（px）：普通图标 32，大图 64，见 tools/pixelate_assets.py */
-const gridOf = (n: string) => (n.endsWith('_lg') || n === 'sleep' || n === 'stage' ? (n === 'skull_lg' ? 48 : 64) : 32);
+const GRID_16 = new Set([
+  'nest', 'paw_coin', 'bond', 'satiety', 'hygiene', 'energy', 'mood',
+  'chest_16', 'scroll_16', 'meal_16', 'cup_16', 'sync_16', 'train_16', 'gear_16',
+]);
+
+/** 素材网格边长（px）：16px 小窝图标、32px 普通图标、48/64px 大图 */
+const gridOf = (n: string) =>
+  GRID_16.has(n) ? 16 : n.endsWith('_lg') || n === 'sleep' || n === 'stage' ? (n === 'skull_lg' ? 48 : 64) : 32;
 
 /** 把显示尺寸取整到「素材像素 × 设备像素比」的整数倍，保证每个素材像素占整数个物理像素 */
 export function snapSize(s: number, grid: number) {
@@ -70,7 +76,7 @@ export function RewardModal({ r, onClose }: { r: RewardResult; onClose: () => vo
         </div>
         <div className="panel center" style={{ background: 'var(--outline)' }}>{r.title}</div>
         <div className="col" style={{ gap: 8 }}>
-          <div className="row"><Ico n="bolt" s={28} /><span className="fs-l">+{r.power} 战力</span></div>
+          <div className="row"><Ico n="bolt" s={28} /><span className="fs-l">+{r.power} 羁绊</span></div>
           <div className="row">
             <Ico n="star" s={28} />
             <span className="fs-l">+{r.xp} XP</span>
@@ -79,7 +85,7 @@ export function RewardModal({ r, onClose }: { r: RewardResult; onClose: () => vo
               <Bar v={r.xpPct} max={100} color="var(--xp)" />
             </div>
           </div>
-          <div className="row"><Ico n="coin" s={28} /><span className="fs-l">+{r.coins} 金币</span></div>
+          <div className="row"><Ico n="coin" s={28} /><span className="fs-l">+{r.coins} 爪印币</span></div>
           {r.drop && (
             <div className="row">
               <Ico n={r.drop.icon} s={28} />
