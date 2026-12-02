@@ -1,0 +1,166 @@
+.cozy-record-screen {
+  gap: var(--sp-2);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.cozy-record-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-inline: calc(-1 * var(--sp-3));
+  padding: var(--sp-2) var(--sp-3);
+  min-height: 44px;
+  background: var(--panel-fill);
+  border-bottom: 4px solid var(--border-dark);
+}
+
+.cozy-record-topbar h1,
+.cozy-record-weight-dialog h2 {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: normal;
+}
+
+.cozy-record-topbar h1 { flex: 1; }
+
+.cozy-record-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border: 2px solid var(--border-dark);
+  background: var(--panel-inner);
+}
+
+.cozy-record-screen img {
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.cozy-record-overview,
+.cozy-record-list,
+.cozy-record-details-content,
+.cozy-record-weight-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.cozy-record-summary-line {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.cozy-record-summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.cozy-record-overview .bar {
+  background: var(--bar-track);
+  box-shadow: none;
+}
+
+.cozy-record-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--panel-inner);
+  border: 2px solid var(--border-soft);
+}
+
+.cozy-record-water {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.cozy-record-water > span {
+  width: 14px;
+  height: 10px;
+  background: var(--bar-track);
+  border: 2px solid var(--border-dark);
+}
+
+.cozy-record-water > span[data-filled='true'] {
+  background: var(--bar-clean);
+}
+
+.cozy-record-sleep .cozy-list-item__icon {
+  object-fit: none;
+  object-position: -256px 0;
+}
+
+.cozy-record-weight,
+.cozy-record-weight-input {
+  font-size: var(--fs-hero);
+  line-height: var(--lh-hero);
+  color: var(--ink);
+}
+
+.cozy-record-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  min-height: 32px;
+  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-none);
+  background: var(--cta-gold);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cozy-record-button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.cozy-record-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cozy-record-button:focus-visible,
+.cozy-record-weight-input:focus-visible {
+  outline: 2px solid var(--border-dark);
+  outline-offset: 2px;
+}
+
+.cozy-record-details {
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.cozy-record-details summary {
+  padding-block: var(--sp-2);
+  cursor: pointer;
+}
+
+.cozy-record-weight-dialog {
+  width: 100%;
+  max-width: 360px;
+}
+
+.cozy-record-weight-field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cozy-record-weight-input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--sp-2);
+  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-none);
+  background: var(--panel-inner);
+}
