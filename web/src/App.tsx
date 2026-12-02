@@ -1,19 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Navigate, Route as RouterRoute, Routes, useLocation } from 'react-router-dom';
 import {
   IonApp,
-  IonLabel,
   IonRouterOutlet,
   IonTabBar,
   IonTabButton,
   IonTabs,
+  IonTabsContext,
   useIonRouter,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { App as CapApp } from '@capacitor/app';
 import { latestAssessment, useStore } from './store';
 import { apiReady } from './validate';
-import { Ico, Modal, Panel, ToastHost, toast } from './components/ui';
+import { Modal, Panel, ToastHost, toast } from './components/ui';
+import { CozyTabBar } from './components/cozy';
+import type { CozyTab } from './components/cozy';
 import Onboarding from './screens/Onboarding';
 import Home from './screens/Home';
 import Rewards from './screens/Rewards';
@@ -69,6 +71,30 @@ const SUB_ROUTE_FALLBACK: Record<string, string> = {
   '/body': '/plan',
   '/setup/settings': '/',
 };
+
+function AppTabBar({ hidden }: { hidden: boolean }) {
+  const tabs = useContext(IonTabsContext);
+  const { pathname } = useLocation();
+  const selectedTab: CozyTab = pathname === '/record' || pathname.startsWith('/record/')
+    ? 'record'
+    : pathname === '/rewards'
+      ? 'rewards'
+      : pathname === '/plan'
+        ? 'plan'
+        : 'home';
+
+  return (
+    <CozyTabBar
+      slot="bottom"
+      value={selectedTab}
+      style={hidden ? { display: 'none' } : undefined}
+      onChange={(tab) => {
+        hapticTap();
+        tabs.selectTab(tab);
+      }}
+    />
+  );
+}
 
 function AppShell() {
   const state = useStore((s) => s);
@@ -278,24 +304,13 @@ function AppShell() {
             <RouterRoute path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         </IonRouterOutlet>
-        <IonTabBar slot="bottom" className="hero-tabbar pet-tabbar" style={isBodyRoute ? { display: 'none' } : undefined}>
-          <IonTabButton tab="home" href="/home" className="hero-tab-btn" onClick={hapticTap}>
-            <Ico n="nest" s={16} />
-            <IonLabel>小窝</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="record" href="/record" className="hero-tab-btn plus-tab" onClick={hapticTap}>
-            <span className="pet-fs-16" style={{ lineHeight: 1 }}>＋</span>
-            <IonLabel>记录</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="rewards" href="/rewards" className="hero-tab-btn" onClick={hapticTap}>
-            <Ico n="chest_16" s={16} />
-            <IonLabel>奖励</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="plan" href="/plan" className="hero-tab-btn" onClick={hapticTap}>
-            <Ico n="scroll_16" s={16} />
-            <IonLabel>计划</IonLabel>
-          </IonTabButton>
+        <IonTabBar slot="bottom" aria-hidden="true" style={{ display: 'none' }}>
+          <IonTabButton tab="home" href="/home" />
+          <IonTabButton tab="record" href="/record" />
+          <IonTabButton tab="rewards" href="/rewards" />
+          <IonTabButton tab="plan" href="/plan" />
         </IonTabBar>
+        <AppTabBar hidden={isBodyRoute} />
       </IonTabs>
       {incomingShared && incomingShared.length === 1 && (
         <Modal onClose={() => setIncomingShared(null)}>

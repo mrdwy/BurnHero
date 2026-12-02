@@ -1,0 +1,105 @@
+.pet-home-screen {
+  gap: 8px;
+  color: var(--ink);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.cozy-home-topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 -12px;
+  padding: 8px 12px;
+  min-height: 44px;
+  background: var(--panel-fill);
+  border-bottom: 4px solid var(--border-dark);
+}
+
+.cozy-home-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
+.cozy-home-bond,
+.cozy-home-coins,
+.cozy-home-companion {
+  padding: 2px 4px;
+  border: 2px solid var(--border-dark);
+  white-space: nowrap;
+}
+
+.cozy-home-bond {
+  background: var(--badge-bond);
+  color: var(--panel-inner);
+}
+
+.cozy-home-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--panel-inner);
+}
+
+.cozy-home-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 248px;
+  overflow: hidden;
+  border: 4px solid var(--border-dark);
+  background: var(--bar-track);
+}
+
+.cozy-home-companion {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  background: var(--panel-fill);
+  pointer-events: none;
+}
+
+.cozy-home-diary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--panel-inner);
+  border: 2px solid var(--border-dark);
+}
+
+.cozy-home-topbar img,
+.cozy-home-diary img {
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.cozy-home-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
+.cozy-home-care,
+.cozy-home-care-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cozy-home-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--ink-muted);
+}
+
+.cozy-home-tools > span {
+  flex: 1;
+}

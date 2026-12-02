@@ -5,12 +5,14 @@ import type { Go } from '../App';
 import { day, dayMut, setState, today, useStore, weekday } from '../store';
 import { bossCheckIn, claimQuest, isManual, questProgress, RewardResult } from '../game';
 import { Bar, Ico, Panel, RewardModal, fmtMin, toast } from '../components/ui';
+import { CozyListItem, CozyPanel, SectionHeader, StatBar } from '../components/cozy';
 import type { Quest } from '../types';
 import { hasHealthConnectBridge, syncHealthConnectToStore } from '../healthConnect';
 import { PetCanvas } from '../pet/PetCanvas';
 import { triggerPetAction, usePetState } from '../pet/source';
 import { PET_STAGE_LABEL } from '../pet/types';
 import { hapticSuccess, hapticTap } from '../platform';
+import './Home.css';
 
 const QUEST_ICON: Record<string, string> = {
   steps: 'mood',
@@ -22,10 +24,10 @@ const QUEST_ICON: Record<string, string> = {
 };
 
 const STAT_ITEMS = [
-  { key: 'satiety', label: '饱食', icon: 'satiety', color: 'var(--accent)' },
-  { key: 'hygiene', label: '清洁', icon: 'hygiene', color: 'var(--water)' },
-  { key: 'energy', label: '体力', icon: 'energy', color: 'var(--stamina)' },
-  { key: 'mood', label: '心情', icon: 'mood', color: 'var(--gold)' },
+  { key: 'satiety', label: '饱食度', variant: 'hunger' },
+  { key: 'hygiene', label: '清洁度', variant: 'clean' },
+  { key: 'energy', label: '体力值', variant: 'energy' },
+  { key: 'mood', label: '心情值', variant: 'mood' },
 ] as const;
 
 export default function Home({ go }: { go: Go }) {
@@ -112,145 +114,75 @@ export default function Home({ go }: { go: Go }) {
     <IonPage>
       <IonContent>
         <div className="screen pet-home-screen">
-          {/* 顶部栏：爪印币 + 陪伴天数 + 战队/设置 */}
-          <div className="row between pet-topbar">
-            <div className="row" style={{ gap: 8 }}>
-              <span className="pet-chip pet-fs-12">
-                <Ico n="paw_coin" s={16} />
-                <span className="gold">{pet.pawCoins}</span>
-                <span>爪印币</span>
-              </span>
-              <span className="pet-chip pet-fs-12">
-                <span>陪伴第 {pet.companionDays} 天</span>
-              </span>
+          <header className="cozy-home-topbar">
+            <img src="/assets/cozy/icons/paw-gold.png" width={16} height={16} alt="" />
+            <h1 className="cozy-home-name">{pet.name}的小窝 · {PET_STAGE_LABEL[pet.stage]}</h1>
+            <span className="cozy-home-bond">羁绊 Lv.{pet.bondLevel}</span>
+            <span className="cozy-home-coins" aria-label={`${pet.pawCoins} 爪印币`}>
+              <img src="/assets/cozy/icons/coin.png" width={16} height={16} alt="" />
+              {pet.pawCoins}
+            </span>
+          </header>
+
+          <CozyPanel className="cozy-home-stage-panel">
+            <div className="cozy-home-stage">
+              {stageActive && <PetCanvas action={pet.action} motion={motion} onTap={handlePetTap} />}
+              <span className="cozy-home-companion">陪伴第 {pet.companionDays} 天</span>
             </div>
-            <div className="row" style={{ gap: 8 }}>
-              <button className="btn ghost small pet-btn-12" onClick={() => go('onlineGuild')}>
-                战队
-              </button>
-              <button className="btn ghost small pet-btn-12" aria-label="设置" onClick={() => go('settings')}>
-                <Ico n="gear_16" s={16} />
-                <span>设置</span>
-              </button>
-            </div>
+          </CozyPanel>
+
+          <div className="cozy-home-diary" role="status">
+            <img src="/assets/cozy/ui/cat-bubble-yellow.png" width={42} height={36} alt="" />
+            <span>{pet.diary}</span>
           </div>
 
-          {/* 上半部：Phaser 4.2.1 像素小窝画布 + 日记气泡 */}
-          <Panel className="col pet-stage-panel" style={{ gap: 8, padding: 4 }}>
-            <div className="pet-stage-box">
-              {stageActive && <PetCanvas action={pet.action} motion={motion} onTap={handlePetTap} />}
-              <div className="pet-stage-badge pet-fs-12">
-                <span>点击互动</span>
-              </div>
-            </div>
-            <div className="pet-diary-bubble pet-fs-12" role="status">
-              {pet.diary}
-            </div>
-          </Panel>
+          <CozyPanel className="cozy-home-stats">
+            {STAT_ITEMS.map((item) => (
+              <StatBar key={item.key} label={item.label} value={pet.stats[item.key]} variant={item.variant} />
+            ))}
+          </CozyPanel>
 
-          {/* 中部：宠物身份 + 羁绊成长 + 四项状态条 */}
-          <Panel className="col" style={{ gap: 8, padding: 12 }}>
-            <div className="row between wrap" style={{ gap: 8 }}>
-              <div className="row" style={{ gap: 8 }}>
-                <span className="pet-fs-24 gold">{pet.name}</span>
-                <span className="pet-tag pet-fs-12">{PET_STAGE_LABEL[pet.stage]}</span>
-              </div>
-              <div className="row" style={{ gap: 8 }}>
-                <span className="pet-chip pet-fs-12">
-                  <Ico n="bond" s={16} />
-                  <span>羁绊 Lv.{pet.bondLevel}</span>
-                </span>
-                <span className="pet-chip pet-fs-12">
-                  <span>本周成长 {pet.weeklyGrowth}/{pet.weeklyGrowthCap}</span>
-                </span>
-              </div>
-            </div>
+          <section className="cozy-home-care">
+            <SectionHeader title="今日照顾清单" trailing={`${t.slice(5).replace('-', '/')} ${weekday(t)}`} />
+            <CozyPanel className="cozy-home-care-list">
+              <CozyListItem
+                title="记一餐（喂食）"
+                subtitle={mealCount > 0 ? `今日已记 ${mealCount} 餐 · 饱食 ${pet.stats.satiety}` : '记录今日饮食，喂饱小橘丸'}
+                icon={{ src: '/assets/cozy/icons/cat-bag.png', width: 32, height: 43 }}
+                completed={mealCount > 0}
+                action={{ icon: mealCount > 0 ? 'check-cream' : 'plus-tan', label: '去记一餐', onClick: () => go('meal', 'from=home') }}
+              />
+              <CozyListItem
+                title="喝一杯水（洗澡）"
+                subtitle={`今日 ${waterCups} / 8 杯 · 清洁 ${pet.stats.hygiene}`}
+                icon={{ src: '/img/cup_16.png', width: 16, height: 16, scale: 2 }}
+                action={{ icon: 'plus-tan', label: '喝水 +1 杯', onClick: handleDrinkWater }}
+              />
+              <CozyListItem
+                title="同步健康数据"
+                subtitle={steps != null || sleepMin != null ? `步数 ${steps ?? '--'} · 睡眠 ${fmtMin(sleepMin)}` : '同步步数与睡眠，提升体力心情'}
+                icon={{ src: '/img/sync_16.png', width: 16, height: 16, scale: 2 }}
+                action={{ icon: 'play-tan', label: syncing ? '同步中…' : canHc ? '一键同步' : '去导入', disabled: syncing, onClick: () => void quickSync() }}
+              />
+              <CozyListItem
+                title="去训练"
+                subtitle={workoutQuest ? `${workoutQuest.title}${workoutQuest.claimed ? '（已完成）' : ''}` : '查看今日计划，和它一起动起来'}
+                icon={{ src: '/assets/cozy/icons/footprint.png', width: 16, height: 16, scale: 2 }}
+                completed={workoutQuest?.claimed}
+                action={{
+                  icon: workoutQuest?.claimed ? 'check-cream' : 'play-tan',
+                  label: workoutQuest && !workoutQuest.claimed && isManual(workoutQuest) && questProgress(workoutQuest, d) < workoutQuest.target ? '打卡' : '看计划',
+                  onClick: handleTrain,
+                }}
+              />
+            </CozyPanel>
+          </section>
 
-            <div className="pet-stats-grid">
-              {STAT_ITEMS.map((item) => {
-                const val = pet.stats[item.key];
-                const low = val < 50;
-                return (
-                  <div key={item.key} className="pet-stat-card">
-                    <div className="row between" style={{ gap: 4 }}>
-                      <span className="row pet-fs-12" style={{ gap: 4 }}>
-                        <Ico n={item.icon} s={16} />
-                        <span>{item.label}</span>
-                      </span>
-                      <span className={`pet-fs-16 ${low ? 'red' : ''}`}>{val}</span>
-                    </div>
-                    <Bar v={val} max={100} color={low ? 'var(--hp)' : item.color} h={12} />
-                  </div>
-                );
-              })}
-            </div>
-          </Panel>
-
-          {/* 下半部：今日照顾清单（原「任务」tab 合并于此） */}
-          <Panel className="col" style={{ gap: 8, padding: 12 }}>
-            <div className="row between">
-              <h1 className="pet-fs-16 gold" style={{ margin: 0 }}>今日照顾清单</h1>
-              <span className="pet-chip pet-fs-12">{t.slice(5).replace('-', '/')} {weekday(t)}</span>
-            </div>
-
-            <div className="col" style={{ gap: 8 }}>
-              <div className="pet-care-row">
-                <Ico n="meal_16" s={16} />
-                <div className="grow col" style={{ gap: 4 }}>
-                  <span className="pet-fs-16">记一餐（喂食）</span>
-                  <span className="pet-fs-12 dim">
-                    {mealCount > 0 ? `今日已记 ${mealCount} 餐 · 饱食 ${pet.stats.satiety}` : '记录今日饮食，喂饱小橘丸'}
-                  </span>
-                </div>
-                <button className="btn small pet-btn-12" onClick={() => go('meal', 'from=home')}>
-                  去记一餐
-                </button>
-              </div>
-
-              <div className="pet-care-row">
-                <Ico n="cup_16" s={16} />
-                <div className="grow col" style={{ gap: 4 }}>
-                  <span className="pet-fs-16">喝一杯水（洗澡）</span>
-                  <span className="pet-fs-12 dim">今日 {waterCups} / 8 杯 · 清洁 {pet.stats.hygiene}</span>
-                </div>
-                <button className="btn small pet-btn-12" onClick={handleDrinkWater}>
-                  ＋1 杯
-                </button>
-              </div>
-
-              <div className="pet-care-row">
-                <Ico n="sync_16" s={16} />
-                <div className="grow col" style={{ gap: 4 }}>
-                  <span className="pet-fs-16">同步健康数据</span>
-                  <span className="pet-fs-12 dim">
-                    {steps != null || sleepMin != null
-                      ? `步数 ${steps ?? '--'} · 睡眠 ${fmtMin(sleepMin)}`
-                      : '同步步数与睡眠，提升体力心情'}
-                  </span>
-                </div>
-                <button className="btn ghost small pet-btn-12" disabled={syncing} onClick={() => void quickSync()}>
-                  {syncing ? '同步中…' : canHc ? '一键同步' : '去导入'}
-                </button>
-              </div>
-
-              <div className="pet-care-row">
-                <Ico n="train_16" s={16} />
-                <div className="grow col" style={{ gap: 4 }}>
-                  <span className="pet-fs-16">去训练</span>
-                  <span className="pet-fs-12 dim">
-                    {workoutQuest
-                      ? `${workoutQuest.title}${workoutQuest.claimed ? '（已完成）' : ''}`
-                      : '查看今日计划，和它一起动起来'}
-                  </span>
-                </div>
-                <button className="btn ghost small pet-btn-12" onClick={handleTrain}>
-                  {workoutQuest && !workoutQuest.claimed && isManual(workoutQuest) && questProgress(workoutQuest, d) < workoutQuest.target
-                    ? '打卡'
-                    : '看计划'}
-                </button>
-              </div>
-            </div>
-          </Panel>
+          <div className="cozy-home-tools">
+            <span>本周成长 {pet.weeklyGrowth}/{pet.weeklyGrowthCap}</span>
+            <button className="btn ghost small pet-btn-12" onClick={() => go('onlineGuild')}>战队</button>
+            <button className="btn ghost small pet-btn-12" onClick={() => go('settings')}>设置</button>
+          </div>
 
           {/* 原每日任务列表（合并保留，确保任务与每周旅程可继续领取） */}
           {d.quests.length > 0 && (
