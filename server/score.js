@@ -1,31 +1,36 @@
 import { z } from "zod";
+import {
+  BodyMetricsSchema,
+  HealthDataSchema,
+  MealEntrySchema,
+  ProfileSchema,
+} from "@burnpal/shared";
 import { dailyXp } from "./rules/growth.js";
 export const slots = ["breakfast", "lunch", "dinner", "scale"];
 export const sharing = z.array(z.enum([...slots, "weight", "band"])).max(6);
 const amount = (max) => z.number().min(0).max(max).optional();
-const profile = z.object({
-  sex: z.enum(["male", "female"]),
-  age: z.number().int().min(18).max(110),
-  height: z.number().min(90).max(250),
-  startWeight: z.number().min(25).max(350),
-  targetWeight: z.number().min(25).max(350),
-  workoutDays: z.number().int().min(0).max(7),
-});
+const profile = ProfileSchema.omit({ name: true, cls: true });
+const mealCalories = MealEntrySchema.shape.total_kcal.optional();
 export const report = z.strictObject({
   profile: profile.optional(),
-  weight: amount(350),
+  weight: BodyMetricsSchema.shape.weight_kg,
   meals: z
     .object({
-      breakfast: amount(5000),
-      lunch: amount(5000),
-      dinner: amount(5000),
+      breakfast: mealCalories,
+      lunch: mealCalories,
+      dinner: mealCalories,
     })
     .default({}),
   band: z
     .object({
-      steps: amount(100000),
-      total_min: amount(1440),
-      exercise_min: amount(600),
+      steps: HealthDataSchema.shape.steps.unwrap().unwrap().optional(),
+      total_min: HealthDataSchema.shape.total_min.unwrap().unwrap().optional(),
+      exercise_min: HealthDataSchema.shape.exercise_min
+        .unwrap()
+        .unwrap()
+        .min(0)
+        .max(600)
+        .optional(),
     })
     .default({}),
   training: z
