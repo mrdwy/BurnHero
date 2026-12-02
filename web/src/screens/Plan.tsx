@@ -12,7 +12,7 @@ import './Plan.css';
 
 const TL_ICON: Record<string, CozyListItemProps['icon']> = {
   meal: { src: '/assets/cozy/icons/apple.png', width: 20, height: 25 },
-  water: { src: '/assets/cozy/room/bowl-water-blue.png', width: 43, height: 37 },
+  water: { src: '/assets/cozy/room/bowl-water-blue.png', width: 32, height: 32 },
   workout: { src: '/assets/cozy/icons/footprint.png', width: 16, height: 16, scale: 2 },
   sleep: { src: '/assets/cozy/pet/pochi-sheet.png', width: 64, height: 64 },
 };
@@ -104,7 +104,7 @@ export default function PlanScreen({ go }: { go: Go }) {
               {hasTasks ? plan.timeline.map((item, index) => (
                 <CozyListItem
                   key={index}
-                  className={item.type === 'sleep' ? 'cozy-plan-sleep' : undefined}
+                  className={item.type === 'sleep' ? 'cozy-plan-sleep' : item.type === 'water' ? 'cozy-plan-water' : undefined}
                   title={item.text}
                   subtitle={`${item.time}${item.kcal ? ` · ${item.kcal} kcal` : ''} · ${item.done ? '已完成' : '待完成'}`}
                   icon={TL_ICON[item.type] ?? { src: '/assets/cozy/icons/paw-gold.png', width: 16, height: 16, scale: 2 }}
@@ -123,7 +123,7 @@ export default function PlanScreen({ go }: { go: Go }) {
                 />
               )) : <p className="cozy-plan-muted">根据身体状况生成今日计划后，任务会显示在这里。</p>}
               {hasTasks && !d.accepted && <button className="cozy-plan-button" type="button" disabled={busy} onClick={accept}>接受任务</button>}
-              <button className="cozy-plan-button" type="button" disabled={busy} onClick={() => gen()}>
+              <button className="cozy-plan-button cozy-plan-regenerate" type="button" disabled={busy} onClick={() => gen()}>
                 {busy ? '生成中…' : plan ? '根据当前评估重新生成' : '根据身体状况生成今日计划'}
               </button>
             </CozyPanel>

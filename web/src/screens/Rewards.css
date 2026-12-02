@@ -71,17 +71,15 @@
 }
 
 .cozy-rewards-muted,
-.cozy-rewards-gems,
 .cozy-rewards-product-description {
   color: var(--ink-muted);
 }
 
-.cozy-rewards-gems { white-space: nowrap; }
-
 .cozy-rewards-section,
 .cozy-rewards-product,
 .cozy-rewards-milestones,
-.cozy-rewards-chest-dialog {
+.cozy-rewards-chest-dialog,
+.cozy-rewards-history-dialog {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
@@ -103,7 +101,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 72px;
+  min-height: 112px;
 }
 
 .cozy-rewards-product-description {
@@ -131,6 +129,11 @@
 .cozy-rewards-redeem {
   width: 100%;
   margin-top: auto;
+}
+
+.cozy-rewards-history {
+  background: var(--panel-fill);
+  white-space: nowrap;
 }
 
 .cozy-rewards-button:active:not(:disabled) {
@@ -199,7 +202,8 @@
 .cozy-rewards-milestone-flag { top: var(--sp-2); }
 .cozy-rewards-milestone-pet { top: var(--sp-4); }
 
-.cozy-rewards-chest-dialog {
+.cozy-rewards-chest-dialog,
+.cozy-rewards-history-dialog {
   align-items: center;
   width: 100%;
   max-width: 360px;

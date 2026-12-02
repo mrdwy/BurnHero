@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { IonContent, IonPage } from '@ionic/react';
 import { day, latestWeight, setState, useStore } from '../store';
-import { SHOP, badges, openDailyChest } from '../game';
+import { COZY_SHOP, SHOP, badges, openDailyChest } from '../game';
 import { Ico, Modal, toast } from '../components/ui';
 import { CozyPanel, SectionHeader } from '../components/cozy';
 import { hapticSuccess } from '../platform';
@@ -11,10 +11,12 @@ export default function Rewards() {
   const s = useStore((x) => x);
   const d = day(s);
   const [chest, setChest] = useState<ReturnType<typeof openDailyChest>>(null);
+  const [showHistory, setShowHistory] = useState(false);
   const canOpen = !d.chestOpened && d.quests.some((q) => q.claimed);
   const p = s.profile!;
   const w = latestWeight(s);
-  const shopItems = SHOP.filter((item) => item.id !== 'cheat');
+  const shopItems = COZY_SHOP;
+  const redeemedItems = SHOP.filter((item) => (s.tickets[item.id] ?? 0) > 0);
   const badgeItems = badges(s);
   const todayQuestCoins = d.quests.reduce((total, quest) => total + (quest.claimed ? quest.reward_coin : 0), 0);
 
@@ -56,7 +58,7 @@ export default function Rewards() {
                 <span className="cozy-rewards-muted">今日任务获得 +{todayQuestCoins}</span>
               </div>
             </div>
-            <span className="cozy-rewards-gems">宝石 {s.hero.gems}</span>
+            <button className="cozy-rewards-button cozy-rewards-history" type="button" onClick={() => setShowHistory(true)}>兑换记录</button>
           </CozyPanel>
 
           <section className="cozy-rewards-section">
@@ -64,7 +66,7 @@ export default function Rewards() {
             <div className="cozy-rewards-shop">
               {shopItems.map((item) => (
                 <CozyPanel key={item.id} className="cozy-rewards-product">
-                  <div className="cozy-rewards-product-art"><Ico n={item.icon} s={64} /></div>
+                  <div className="cozy-rewards-product-art"><img src={item.icon} width={item.width} height={item.height} alt="" /></div>
                   <h3>{item.name}</h3>
                   <p className="cozy-rewards-product-description">{item.desc}</p>
                   <span className="cozy-rewards-price">
@@ -134,6 +136,22 @@ export default function Rewards() {
             </div>
             <span>当前 {w}kg · 已减 {(p.startWeight - w).toFixed(1)}kg · 每到一面旗子奖励一个传说宝箱（开发中）</span>
           </CozyPanel>
+
+          {showHistory && (
+            <Modal onClose={() => setShowHistory(false)}>
+              <CozyPanel className="cozy-rewards-history-dialog">
+                <h2>兑换记录</h2>
+                <span className="cozy-rewards-muted">累计兑换数量</span>
+                {redeemedItems.length ? redeemedItems.map((item) => (
+                  <div className="cozy-rewards-balance-line" key={item.id}>
+                    <span>{item.name}</span>
+                    <span>×{s.tickets[item.id]}</span>
+                  </div>
+                )) : <span>暂无兑换记录</span>}
+                <button className="cozy-rewards-button cozy-rewards-history" type="button" onClick={() => setShowHistory(false)}>关闭</button>
+              </CozyPanel>
+            </Modal>
+          )}
 
           {chest && (
             <Modal onClose={() => setChest(null)}>

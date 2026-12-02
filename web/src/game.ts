@@ -38,10 +38,18 @@ export const ITEMS: Record<string, Item> = {
 export const RARITY_LABEL = { common: '普通', rare: '稀有', epic: '史诗', legend: '传说' };
 export const RARITY_COLOR = { common: 'var(--dim)', rare: 'var(--water)', epic: 'var(--xp)', legend: 'var(--accent)' };
 
+export const COZY_SHOP = [
+  { id: 'cozy-cat-tree', name: '奶油高猫爬架', desc: '奶油色猫爬架', cost: 120, icon: '/assets/cozy/room/cat-tree-cream.png', width: 64, height: 110 },
+  { id: 'cozy-bed', name: '浅蓝软猫窝', desc: '浅蓝色柔软猫窝', cost: 80, icon: '/assets/cozy/room/bed-blue.png', width: 110, height: 82 },
+  { id: 'cozy-yarn', name: '海盐毛线球', desc: '海盐蓝毛线玩具', cost: 40, icon: '/assets/cozy/room/yarn-blue.png', width: 66, height: 60 },
+  { id: 'cozy-fish-can', name: '鲜鱼营养罐头', desc: '鲜鱼营养小罐头', cost: 25, icon: '/assets/cozy/icons/can-pink.png', width: 54, height: 54 },
+];
+
 export const SHOP = [
   { id: 'rest', name: '休息日券', desc: '一天不做运动任务也不断连续打卡', cost: 300, icon: 'scroll' },
   { id: 'cheat', name: '放纵餐券', desc: '一顿饭不计入热量考核', cost: 800, icon: 'meal' },
   { id: 'skin', name: '火焰骑士皮肤', desc: '角色换上火焰配色', cost: 1500, icon: 'knight' },
+  ...COZY_SHOP,
 ];
 
 // ---------- 任务进度 ----------
