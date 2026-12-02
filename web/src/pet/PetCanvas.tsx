@@ -26,9 +26,20 @@ class PetNestScene extends Phaser.Scene {
 
   preload() {
     this.load.image('nest-bg', '/assets/pet-nest-bg.png');
-    this.load.spritesheet('pet-cat', '/assets/pet-cat.png', {
-      frameWidth: 32,
-      frameHeight: 32,
+    // LICENSE: ToffeeCraft free = personal use only, buy paid before release
+    this.load.spritesheet('pet-cat-toffee-animal', '/assets/pet-cat-toffee-animal.png', {
+      frameWidth: 64,
+      frameHeight: 64,
+    });
+    // LICENSE: ToffeeCraft free = personal use only, buy paid before release
+    this.load.spritesheet('pet-cat-toffee-retro', '/assets/pet-cat-toffee-retro.png', {
+      frameWidth: 64,
+      frameHeight: 64,
+    });
+    // LICENSE: Luiz Melo Pet Cats Pack = CC0 1.0 (commercial use allowed)
+    this.load.spritesheet('pet-cat-luizmelo-eat', '/assets/pet-cat-luizmelo-eat.png', {
+      frameWidth: 64,
+      frameHeight: 64,
     });
   }
 
@@ -37,29 +48,39 @@ class PetNestScene extends Phaser.Scene {
 
     this.add.image(0, 0, 'nest-bg').setOrigin(0, 0);
 
-    const animDefs: { key: PetAction; start: number; end: number; frameRate: number }[] = [
-      { key: 'idle', start: 0, end: 3, frameRate: 3 },
-      { key: 'eat', start: 4, end: 7, frameRate: 5 },
-      { key: 'sleep', start: 8, end: 11, frameRate: 2 },
-      { key: 'happy', start: 12, end: 15, frameRate: 6 },
-      { key: 'miss', start: 16, end: 17, frameRate: 2 },
+    const animDefs: {
+      key: PetAction;
+      texture: string;
+      frames: number[];
+      frameRate: number;
+    }[] = [
+      { key: 'idle', texture: 'pet-cat-toffee-animal', frames: [0, 0, 12, 12], frameRate: 3 },
+      { key: 'eat', texture: 'pet-cat-luizmelo-eat', frames: [0, 1, 2, 3, 4], frameRate: 5 },
+      { key: 'sleep', texture: 'pet-cat-toffee-retro', frames: [0, 1, 2, 3], frameRate: 2 },
+      {
+        key: 'happy',
+        texture: 'pet-cat-toffee-animal',
+        frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        frameRate: 10,
+      },
+      { key: 'miss', texture: 'pet-cat-toffee-retro', frames: [4, 5, 6, 7], frameRate: 3 },
     ];
 
     for (const def of animDefs) {
       if (!this.anims.exists(def.key)) {
         this.anims.create({
           key: def.key,
-          frames: this.anims.generateFrameNumbers('pet-cat', { start: def.start, end: def.end }),
+          frames: this.anims.generateFrameNumbers(def.texture, { frames: def.frames }),
           frameRate: def.frameRate,
           repeat: -1,
         });
       }
     }
 
-    // 整数坐标 + 整数倍缩放 (32x32 * 2 = 64x64)，落在垫子中心
-    this.cat = this.add.sprite(80, 84, 'pet-cat', 0);
+    // 整数坐标 + 64x64 精灵原尺寸整数倍渲染（画布由 scale.zoom 统一做整数倍缩放），落在垫子中心
+    this.cat = this.add.sprite(80, 86, 'pet-cat-toffee-animal', 0);
     this.cat.setOrigin(0.5, 1);
-    this.cat.setScale(2);
+    this.cat.setScale(1);
     this.cat.setInteractive({ useHandCursor: true });
     this.cat.on('pointerdown', () => {
       this.onTap?.();
