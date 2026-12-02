@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IonContent, IonPage } from '@ionic/react';
 import type { Go } from '../App';
 import { day, dayMut, getState, latestAssessment, setState, today, useStore } from '../store';
 import { generatePlan } from '../llm';
@@ -53,7 +54,9 @@ export default function PlanScreen({ go }: { go: Go }) {
   };
 
   return (
-    <div className="screen">
+    <IonPage>
+      <IonContent>
+        <div className="screen">
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <Ico n="sage_lg" s={96} />
         <div className="col grow">
@@ -127,6 +130,8 @@ export default function PlanScreen({ go }: { go: Go }) {
           onKeyDown={(e) => e.key === 'Enter' && note.trim() && !busy && gen()} />
         <button className="btn" aria-label="发送" disabled={busy || !note.trim()} onClick={() => gen()}>➤</button>
       </div>
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

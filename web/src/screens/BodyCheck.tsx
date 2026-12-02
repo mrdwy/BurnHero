@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
 import { dayMut, getState, latestAssessment, setState, today, useStore } from '../store';
 import { BodyPhotoResult, recognizeBodyPhoto } from '../llm';
 import { Panel, Title } from '../components/ui';
@@ -101,7 +102,19 @@ export default function BodyCheck({ onDone, onCancel, onSettings }: { onDone: ()
     onDone();
   };
   return (
-    <div className="screen" style={{ paddingBottom: 24 }}>
+    <IonPage>
+      {onCancel && (
+        <IonHeader>
+          <IonToolbar>
+            <IonButtons slot="start">
+              <IonBackButton defaultHref="/plan" text="" />
+            </IonButtons>
+            <IonTitle>身体状况与报告</IonTitle>
+          </IonToolbar>
+        </IonHeader>
+      )}
+      <IonContent>
+        <div className="screen" style={{ paddingBottom: 24 }}>
       <Panel className="col g8"><h1>身体状况与报告</h1><span>截图直接转发给你配置的模型。不限日期、不检查报告类型或测量范围，无需审核确认。</span></Panel>
       <div className="row wrap"><button className="btn ghost" disabled={busy} onClick={onSettings}>API 设置</button>{onCancel && <button className="btn ghost" disabled={busy} onClick={onCancel}>返回计划</button>}</div>
       <Panel className="col g8">
@@ -122,6 +135,8 @@ export default function BodyCheck({ onDone, onCancel, onSettings }: { onDone: ()
         <label className="col">今天可运动时间（分钟）<input className="input" disabled={busy} value={minutes} onChange={(event) => setMinutes(event.target.value)} /></label>
       </Panel>
       <button className="btn big" disabled={busy} onClick={save}>继续生成建议</button>
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

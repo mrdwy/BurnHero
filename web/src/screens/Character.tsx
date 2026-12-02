@@ -1,3 +1,4 @@
+import { IonContent, IonPage } from '@ionic/react';
 import type { Go } from '../App';
 import { useStore } from '../store';
 import { ATTR_LABEL, ITEMS, RARITY_COLOR, SLOTS, power } from '../game';
@@ -20,7 +21,9 @@ export default function Character({ go }: { go: Go }) {
   const flames = Math.min(7, s.hero.streak);
 
   return (
-    <div className="screen">
+    <IonPage>
+      <IonContent>
+        <div className="screen">
       <div className="row between">
         <button className="btn ghost small" onClick={() => go('onlineGuild')}>线上战队</button>
         <button className="btn ghost small" onClick={() => go('settings')}><Ico n="gear" s={20} />设置</button>
@@ -81,6 +84,8 @@ export default function Character({ go }: { go: Go }) {
           {Array.from({ length: 7 }, (_, i) => <Ico key={i} n="bolt" s={20} className={i < flames ? '' : 'locked'} />)}
         </div>
       </Panel>
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

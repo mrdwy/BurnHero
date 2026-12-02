@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
 import type { Go } from '../App';
 import { dayMut, getState, setState, today, useStore } from '../store';
 import { smallReward, RewardResult } from '../game';
@@ -86,7 +87,17 @@ export default function Import({ go }: { go: Go }) {
   const hidden = res ? FIELDS.filter((f) => res.fields[f.k]?.value == null) : [];
 
   return (
-    <div className="screen">
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/record" text="" />
+          </IonButtons>
+          <IonTitle>截图导入</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
+        <div className="screen">
       <Panel className="row">
         <Ico n="camera" s={48} />
         <div className="col" style={{ gap: 0 }}>
@@ -143,6 +154,8 @@ export default function Import({ go }: { go: Go }) {
         </>
       )}
       {reward && <RewardModal r={reward} onClose={() => { setReward(null); go('record'); }} />}
-    </div>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

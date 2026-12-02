@@ -35,6 +35,18 @@ export const Title = ({ children, icon }: { children: ReactNode; icon?: string }
 );
 
 export function Modal({ children, onClose }: { children: ReactNode; onClose?: () => void }) {
+  useEffect(() => {
+    if (!onClose) return;
+    const onBack = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ register?: (priority: number, handler: () => void) => void }>).detail;
+      detail?.register?.(100, () => {
+        onClose();
+      });
+    };
+    document.addEventListener('ionBackButton', onBack);
+    return () => document.removeEventListener('ionBackButton', onBack);
+  }, [onClose]);
+
   return (
     <div className="modal-bg" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>

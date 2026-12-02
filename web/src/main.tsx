@@ -1,8 +1,17 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { setupIonicReact } from '@ionic/react';
+import '@ionic/react/css/core.css';
+import '@ionic/react/css/normalize.css';
+import '@ionic/react/css/structure.css';
+import '@ionic/react/css/typography.css';
 import App from './App';
 import { isStandaloneApp } from './platform';
 import './theme.css';
+
+setupIonicReact({
+  mode: 'md',
+});
 
 // 像素字体是 12px 网格：把字号取整到「12 个物理像素」的整数倍，任何屏幕上都不发糊。
 // 只有 5 个层级：s 辅助 / m 正文 / l 标题 / xl 大数字 / xxl 特大数字，每级至少比上一级大一个网格单位
