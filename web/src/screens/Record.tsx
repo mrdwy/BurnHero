@@ -2,8 +2,9 @@ import { useState } from 'react';
 import type { Go } from '../App';
 import { day, dayMut, previousWeight, setState, today, useStore } from '../store';
 import { MEAL_LABEL, recordCount, smallReward, todayTotals, RewardResult } from '../game';
-import { Bar, Ico, Modal, Panel, RewardModal, Title, fmtMin } from '../components/ui';
+import { Bar, Ico, Modal, Panel, RewardModal, Title, fmtMin, toast } from '../components/ui';
 import type { MealSlot } from '../types';
+import { hasHealthConnectBridge, openHealthConnectSettings, readLastHealthConnectSources, syncHealthConnectToStore } from '../healthConnect';
 
 export default function Record({ go }: { go: Go }) {
   const s = useStore((x) => x);
@@ -12,9 +13,30 @@ export default function Record({ go }: { go: Go }) {
   const [weighing, setWeighing] = useState(false);
   const [w, setW] = useState(String(d.weight ?? previousWeight(s) ?? ''));
   const [reward, setReward] = useState<RewardResult | null>(null);
+  const [syncingHc, setSyncingHc] = useState(false);
+  const [hcSources, setHcSources] = useState(readLastHealthConnectSources);
+  const canHc = hasHealthConnectBridge();
   const prev = previousWeight(s);
   const h = d.health;
   const t = today();
+
+  const handleSyncHc = async () => {
+    setSyncingHc(true);
+    try {
+      const res = await syncHealthConnectToStore();
+      if (res.sources.length) setHcSources(res.sources.join(' / '));
+      if (res.reward) setReward(res.reward);
+      if (res.updatedFields.length) {
+        toast(`已同步：${res.updatedFields.slice(0, 4).join('、')}`);
+      } else {
+        toast('未读到今日新数据，请确认华为/小米健康已开启共享');
+      }
+    } catch (e) {
+      toast(e instanceof Error ? e.message : '同步失败');
+    } finally {
+      setSyncingHc(false);
+    }
+  };
 
   const saveWeight = () => {
     const v = +w;
@@ -65,13 +87,20 @@ export default function Record({ go }: { go: Go }) {
         <Title icon="phone">手环 / 健康数据</Title>
         <div className="row">
           <div className="grow col" style={{ gap: 0 }}>
-            <span>导入手环截图</span>
-            <span className="small dim">自动识别 步数·心率·消耗·睡眠</span>
+            <span>{canHc ? '健康数据共享 / 截图导入' : '导入手环截图'}</span>
+            <span className="small dim">{canHc ? '自动读取华为/小米运动健康 步数·睡眠·体重' : '自动识别 步数·心率·消耗·睡眠'}</span>
             {h && <span className="small">步数 {h.steps ?? '--'} · 消耗 {h.active_kcal ?? '--'}kcal</span>}
+            {canHc && hcSources && <span className="xs green">已连接数据源：{hcSources}</span>}
           </div>
           <div className="col" style={{ alignItems: 'flex-end' }}>
-            <button className="btn" onClick={() => go('import')}>上传截图</button>
-            {h?.importedAt && <span className="small dim">上次导入 {h.importedAt}</span>}
+            {canHc && (
+              <button className="btn small" disabled={syncingHc} onClick={() => void handleSyncHc()}>
+                {syncingHc ? '同步中…' : '一键同步'}
+              </button>
+            )}
+            <button className={canHc ? 'btn ghost small' : 'btn'} onClick={() => go('import')}>上传截图</button>
+            {canHc && <button className="btn ghost small" onClick={() => void openHealthConnectSettings()}>共享设置</button>}
+            {h?.importedAt && <span className="small dim">上次更新 {h.importedAt}</span>}
           </div>
         </div>
       </Panel>

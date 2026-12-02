@@ -2,9 +2,10 @@ import { useState } from 'react';
 import type { Go } from '../App';
 import { day, dayMut, latestWeight, setState, today, useStore, weekday } from '../store';
 import { bossCheckIn, claimQuest, isManual, power, questProgress, xpNeed, RewardResult } from '../game';
-import { Bar, Ico, Panel, RewardModal } from '../components/ui';
+import { Bar, Ico, Panel, RewardModal, toast } from '../components/ui';
 import { clsSprite } from './Onboarding';
 import type { Quest } from '../types';
+import { hasHealthConnectBridge, syncHealthConnectToStore } from '../healthConnect';
 
 const QUEST_ICON: Record<string, string> = { steps: 'boot', water: 'water', meal: 'meal', workout: 'dumbbell', sleep: 'moon', record: 'scroll' };
 
@@ -12,7 +13,22 @@ export default function Home({ go }: { go: Go }) {
   const s = useStore((x) => x);
   const d = day(s);
   const [reward, setReward] = useState<RewardResult | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const canHc = hasHealthConnectBridge();
   const p = s.profile!;
+
+  const quickSync = async () => {
+    setSyncing(true);
+    try {
+      const res = await syncHealthConnectToStore();
+      if (res.reward) setReward(res.reward);
+      toast(res.updatedFields.length ? `已同步：${res.updatedFields.slice(0, 3).join('、')}` : '暂无新健康数据');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : '同步失败');
+    } finally {
+      setSyncing(false);
+    }
+  };
   const w = latestWeight(s);
   const lostPct = ((p.startWeight - w) / Math.max(0.1, p.startWeight - p.targetWeight)) * 100;
   const t = today();
@@ -88,7 +104,10 @@ export default function Home({ go }: { go: Go }) {
               ) : isManual(q) ? (
                 <button className="btn small" onClick={() => setState((x) => { const qq = dayMut(x).quests.find((y) => y.id === q.id)!; qq.manualProgress = q.target; })}>完成</button>
               ) : q.auto_check === 'steps' || q.auto_check === 'sleep' ? (
-                <button className="btn small ghost" onClick={() => go('import')}>导入</button>
+                <div className="row" style={{ gap: 4 }}>
+                  {canHc && <button className="btn small" disabled={syncing} onClick={() => void quickSync()}>{syncing ? '…' : '同步'}</button>}
+                  <button className="btn small ghost" onClick={() => go('import')}>导入</button>
+                </div>
               ) : q.auto_check.startsWith('meal') ? (
                 <button className="btn small ghost" onClick={() => go('meal', q.auto_check.slice(5))}>记录</button>
               ) : (

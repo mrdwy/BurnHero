@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dayMut, getState, latestAssessment, setState, today, useStore } from '../store';
 import { BodyPhotoResult, recognizeBodyPhoto } from '../llm';
 import { Panel, Title } from '../components/ui';
 import { createId } from '../id';
+import { hasHealthConnectBridge, syncHealthConnectToStore, takePendingShared } from '../healthConnect';
 
 export default function BodyCheck({ onDone, onCancel, onSettings }: { onDone: () => void; onCancel?: () => void; onSettings: () => void }) {
   const existing = useStore((state) => latestAssessment(state));
@@ -13,7 +14,36 @@ export default function BodyCheck({ onDone, onCancel, onSettings }: { onDone: ()
   const [minutes, setMinutes] = useState(existing == null ? '' : String(existing.availableMinutes));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const canHc = hasHealthConnectBridge();
   const input = useRef<HTMLInputElement>(null);
+
+  const readFromHc = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const synced = await syncHealthConnectToStore();
+      const w = synced.raw.weight_kg;
+      const bf = synced.raw.body_fat_pct;
+      if (w == null && bf == null) {
+        setError('未在系统健康共享中读到最近 30 天的体重或体脂记录，请确认华为/小米运动健康已开启体重共享，或直接上传截图。');
+        return;
+      }
+      const metrics = {
+        ...(w != null ? { weight_kg: w } : {}),
+        ...(bf != null ? { body_fat_pct: bf } : {}),
+      };
+      const srcText = synced.sources.length ? `（来源：${synced.sources.join(' / ')}）` : '';
+      setResult({
+        measuredDate: synced.raw.weight_date ?? synced.raw.body_fat_date ?? today(),
+        metrics,
+        rawResponse: `已从系统健康数据共享自动读取${srcText}：${w != null ? `体重 ${w} kg` : ''}${w != null && bf != null ? '，' : ''}${bf != null ? `体脂率 ${bf}%` : ''}`,
+      });
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : '读取健康共享失败');
+    } finally {
+      setBusy(false);
+    }
+  };
   const recognize = async (uploadedImage: string) => {
     setBusy(true);
     setResult(null);
@@ -26,6 +56,14 @@ export default function BodyCheck({ onDone, onCancel, onSettings }: { onDone: ()
       setBusy(false);
     }
   };
+  useEffect(() => {
+    const shared = takePendingShared('body');
+    if (shared && shared[0]) {
+      setImage(shared[0]);
+      void recognize(shared[0]);
+    }
+  }, []);
+
   const pick = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -70,6 +108,7 @@ export default function BodyCheck({ onDone, onCancel, onSettings }: { onDone: ()
         <Title icon="scale">上传报告截图</Title>
         {image && <img className="photo" src={image} alt="上传的报告截图" />}
         <input ref={input} type="file" accept="image/*" hidden disabled={busy} onChange={pick} />
+        {canHc && <button className="btn" disabled={busy} onClick={() => void readFromHc()}>从健康数据共享自动读取（华为/小米）</button>}
         <button className="btn ghost" disabled={busy} onClick={() => input.current?.click()}>{image ? '更换截图' : '上传截图并发送给 LLM'}</button>
         {busy && <span role="status" className="gold">模型正在处理…</span>}
         {image && error && <button className="btn" disabled={busy} onClick={() => void recognize(image)}>重试发送</button>}
