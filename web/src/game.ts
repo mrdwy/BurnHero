@@ -227,7 +227,7 @@ export function sleepEffect(d: DayLog) {
   const m = d.health?.total_min;
   if (m == null) return null;
   if (m < 420) return { name: '疲惫', good: false, text: `睡眠不足 7 小时，今日任务强度 -20%` };
-  return { name: '精力充沛', good: true, text: '睡眠充足，今日战力获取 +10%' };
+  return { name: '精力充沛', good: true, text: '睡眠充足，今日羁绊获取 +10%' };
 }
 
 export const todayTotals = (s: State) => {

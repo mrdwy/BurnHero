@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">燃脂勇者</string>
-    <string name="title_activity_main">燃脂勇者</string>
+    <string name="app_name">燃宠</string>
+    <string name="title_activity_main">燃宠</string>
     <string name="package_name">com.burnhero.app</string>
     <string name="custom_url_scheme">com.burnhero.app</string>
 </resources>

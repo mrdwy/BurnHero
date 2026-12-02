@@ -19,7 +19,7 @@ export default function Rewards() {
   const pos = Math.max(0, Math.min(1, (p.startWeight - w) / Math.max(0.1, span)));
 
   const buy = (id: string, cost: number, name: string) => {
-    if (s.hero.coins < cost) return toast('金币不足');
+    if (s.hero.coins < cost) return toast('爪印币不足');
     setState((x) => {
       x.hero.coins -= cost;
       x.tickets[id] = (x.tickets[id] ?? 0) + 1;
@@ -32,7 +32,7 @@ export default function Rewards() {
       <IonContent>
         <div className="screen">
       <div className="row" style={{ justifyContent: 'center' }}>
-        <span className="chip" style={{ fontSize: 'var(--fs-m)' }}><Ico n="coin" s={22} /> {s.hero.coins}</span>
+        <span className="chip" style={{ fontSize: 'var(--fs-m)' }}><Ico n="paw_coin" s={16} /> {s.hero.coins} 爪印币</span>
         <span className="chip" style={{ fontSize: 'var(--fs-m)' }}><Ico n="gem" s={20} /> {s.hero.gems}</span>
       </div>
 
@@ -59,13 +59,13 @@ export default function Rewards() {
 
       <Panel className="col">
         <Title>兑换商店</Title>
-        <div className="grid3">
-          {SHOP.map((it) => (
+        <div className="grid2">
+          {SHOP.filter((it) => it.id !== 'cheat').map((it) => (
             <Panel key={it.id} className="col center" style={{ alignItems: 'center', padding: 8 }}>
               <Ico n={it.icon} s={40} />
               <span style={{ fontSize: 'var(--fs-s)' }}>{it.name}</span>
               <span className="xs dim" style={{ minHeight: '4.5em' }}>{it.desc}</span>
-              <span className="gold"><Ico n="coin" s={16} /> {it.cost}</span>
+              <span className="gold"><Ico n="paw_coin" s={16} /> {it.cost} 爪印币</span>
               {s.tickets[it.id] ? <span className="small green">已拥有 ×{s.tickets[it.id]}</span> : null}
               <button className="btn small" style={{ marginTop: 'auto' }} onClick={() => buy(it.id, it.cost, it.name)}>购买</button>
             </Panel>
@@ -95,7 +95,7 @@ export default function Rewards() {
           <Panel className="col center" style={{ alignItems: 'center' }}>
             <h1 className="gold">宝箱开启!</h1>
             <Ico n="chest_lg" s={120} />
-            <span style={{ fontSize: 'var(--fs-l)' }}><Ico n="coin" s={24} /> +{chest.coins} 金币</span>
+            <span style={{ fontSize: 'var(--fs-l)' }}><Ico n="paw_coin" s={16} /> +{chest.coins} 爪印币</span>
             {chest.gems > 0 && <span className="fs-l row"><Ico n="gem" s={24} /> +{chest.gems} 宝石</span>}
             {chest.drop && <span style={{ fontSize: 'var(--fs-m)' }}><Ico n={chest.drop.icon} s={24} /> 掉落：{chest.drop.name}</span>}
             <button className="btn big" onClick={() => setChest(null)}>收下</button>

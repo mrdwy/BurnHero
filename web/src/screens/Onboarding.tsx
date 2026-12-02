@@ -30,7 +30,7 @@ export default function Onboarding() {
     <IonPage>
       <IonContent>
         <div className="screen" style={{ paddingBottom: 24 }}>
-      <Panel className="col center"><h1>完善勇者资料</h1><span className="small dim">测量数据已识别，补充基本资料后生成个人计划。</span></Panel>
+      <Panel className="col center"><h1>完善燃宠资料</h1><span className="small dim">测量数据已识别，补充基本资料后生成个人计划。</span></Panel>
       <div className="row between">
         <button className="btn ghost" aria-label="上一个职业" onClick={() => cycle(-1)}>◀</button>
         <Ico n={clsSprite(p.cls, true)} s={128} className="bounce" />

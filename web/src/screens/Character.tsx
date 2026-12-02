@@ -45,7 +45,7 @@ export default function Character({ go }: { go: Go }) {
       </div>
 
       <Panel className="row between">
-        <span className="row gold" style={{ gap: 4 }}><Ico n="bolt" s={32} /><span className="fs-l">战力</span></span>
+        <span className="row gold" style={{ gap: 4 }}><Ico n="bolt" s={32} /><span className="fs-l">羁绊</span></span>
         <span className="gold fs-xxl nowrap">{power(s)}</span>
       </Panel>
 

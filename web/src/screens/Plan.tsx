@@ -109,7 +109,7 @@ export default function PlanScreen({ go }: { go: Go }) {
           <Panel className="col">
             <span className="small dim">今日任务（{plan.quests.length}）</span>
             {plan.quests.map((q) => (
-              <div key={q.id} className="row between small"><span>· {q.title}</span><span className="gold">+{q.reward_power} 战力</span></div>
+              <div key={q.id} className="row between small"><span>· {q.title}</span><span className="gold">+{q.reward_power} 羁绊</span></div>
             ))}
           </Panel>
         </>

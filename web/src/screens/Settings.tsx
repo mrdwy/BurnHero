@@ -7,14 +7,14 @@ import { ApiConfiguration } from './ApiSetup';
 import { clearSession, useSession } from '../session';
 import { isStandaloneApp } from '../platform';
 
-export default function Settings({ go, backHref = '/char' }: { go: Go; backHref?: string }) {
+export default function Settings({ go, backHref = '/home' }: { go: Go; backHref?: string }) {
   const motion = useStore((s) => s.prefs?.motion !== false);
   const session = useSession();
   const standalone = isStandaloneApp();
   const [confirmReset, setConfirmReset] = useState(false);
 
   const exportData = async () => {
-    const filename = `燃脂勇者-备份-${new Date().toISOString().slice(0, 10)}.json`;
+    const filename = `燃宠-备份-${new Date().toISOString().slice(0, 10)}.json`;
     const json = JSON.stringify({ ...getState(), llm: { ...getState().llm, apiKey: '' } }, null, 2);
     if (standalone && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
@@ -81,7 +81,12 @@ export default function Settings({ go, backHref = '/char' }: { go: Go; backHref?
           </div>
         )}
       </Panel>
-      <span className="small dim center">像素字体：Fusion Pixel Font（SIL OFL 1.1）</span>
+      <Panel className="col">
+        <Title>关于</Title>
+        <span>燃宠（BurnPal）</span>
+        <span className="small dim">像素宠物陪伴减脂记录 · 数据保存在本机</span>
+        <span className="small dim">像素字体：Fusion Pixel Font（SIL OFL 1.1）</span>
+      </Panel>
         </div>
       </IonContent>
     </IonPage>
