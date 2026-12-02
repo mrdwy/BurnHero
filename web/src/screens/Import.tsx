@@ -100,10 +100,7 @@ export default function Import({ go }: { go: Go }) {
         <div className="screen">
       <Panel className="row">
         <Ico n="camera" s={48} />
-        <div className="col" style={{ gap: 0 }}>
-          <h1>截图导入</h1>
-          <span className="small dim">支持手环 / 运动 App 的今日数据、睡眠页截图，最多 4 张</span>
-        </div>
+        <span className="small dim">支持手环 / 运动 App 的今日数据、睡眠页截图，最多 4 张</span>
       </Panel>
 
       <div className="row wrap">
