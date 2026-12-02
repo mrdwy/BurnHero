@@ -12,6 +12,7 @@
     "apk": "powershell -ExecutionPolicy Bypass -File ../tools/package-apk.ps1"
   },
   "dependencies": {
+    "@burnpal/shared": "0.1.0",
     "@capacitor/android": "^6.2.0",
     "@capacitor/app": "6.0.3",
     "@capacitor/core": "^6.2.0",
