@@ -56,6 +56,16 @@
   gap: var(--sp-1) var(--sp-2);
 }
 
+.cozy-record-list {
+  gap: var(--sp-3);
+}
+
+.cozy-record-list .cozy-list-item__icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
 .cozy-record-summary-stat {
   display: flex;
   flex-direction: column;
@@ -94,6 +104,10 @@
 }
 
 .cozy-record-sleep .cozy-list-item__icon {
+  width: 64px;
+  height: 64px;
+  margin: -16px;
+  transform: scale(0.5);
   object-fit: none;
   object-position: -256px 0;
 }
@@ -122,6 +136,12 @@
 
 .cozy-record-button:active:not(:disabled) {
   transform: translateY(2px);
+}
+
+.cozy-record-sync,
+.cozy-record-sync:disabled {
+  background: var(--panel-fill);
+  border-color: var(--border-dark);
 }
 
 .cozy-record-button:disabled {

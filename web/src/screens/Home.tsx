@@ -155,13 +155,13 @@ export default function Home({ go }: { go: Go }) {
               <CozyListItem
                 title="喝一杯水（洗澡）"
                 subtitle={`今日 ${waterCups} / 8 杯 · 清洁 ${pet.stats.hygiene}`}
-                icon={{ src: '/img/cup_16.png', width: 16, height: 16, scale: 2 }}
+                icon={{ src: '/assets/cozy/room/bowl-water-blue.png', width: 32, height: 32 }}
                 action={{ icon: 'plus-tan', label: '喝水 +1 杯', onClick: handleDrinkWater }}
               />
               <CozyListItem
                 title="同步健康数据"
                 subtitle={steps != null || sleepMin != null ? `步数 ${steps ?? '--'} · 睡眠 ${fmtMin(sleepMin)}` : '同步步数与睡眠，提升体力心情'}
-                icon={{ src: '/img/sync_16.png', width: 16, height: 16, scale: 2 }}
+                icon={{ src: '/assets/cozy/icons/footprint.png', width: 16, height: 16, scale: 2 }}
                 action={{ icon: 'play-tan', label: syncing ? '同步中…' : canHc ? '一键同步' : '去导入', disabled: syncing, onClick: () => void quickSync() }}
               />
               <CozyListItem

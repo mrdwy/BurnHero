@@ -115,7 +115,7 @@ export default function Record({ go }: { go: Go }) {
                   {Array.from({ length: 8 }, (_, index) => <span key={index} data-filled={index < waterCups} />)}
                 </span>
               }
-              icon={{ src: '/assets/cozy/room/bowl-water-blue.png', width: 43, height: 37 }}
+              icon={{ src: '/assets/cozy/room/bowl-water-blue.png', width: 32, height: 32 }}
               action={{ icon: 'plus-tan', label: '喝水 +1 杯', onClick: handleDrinkWater }}
             />
             <CozyListItem
@@ -144,7 +144,7 @@ export default function Record({ go }: { go: Go }) {
               icon={{ src: '/assets/cozy/icons/camera.png', width: 16, height: 16, scale: 2 }}
               action={{ icon: 'play-tan', label: '上传截图', onClick: () => go('import') }}
             />
-            <button className="cozy-record-button" type="button" disabled={syncingHc} onClick={() => canHc ? void handleSyncHc() : go('import')}>
+            <button className="cozy-record-button cozy-record-sync" type="button" disabled={syncingHc} onClick={() => canHc ? void handleSyncHc() : go('import')}>
               <img src="/assets/cozy/icons/footprint.png" width={16} height={16} alt="" />
               {syncingHc ? '同步中…' : `同步今日步数到小窝（${h?.steps ?? '--'} 步）`}
             </button>
