@@ -7,40 +7,69 @@
 /*
   像素主题令牌（燃宠 / BurnPal）
   - 颜色：全部收口在 :root，业务样式仅引用 var(--*)
-  - 字号：严格 4 档（8 / 12 / 16 / 24 px）
+  - 字号：正文 12px / 大数字 24px
   - 间距：严格 4px 倍数（4 / 8 / 12 / 16 / 24 px）
   - 层次：亮描边 + 暗描边 + 不模糊硬投影，零圆角
 */
 :root {
   /* 色板令牌 */
-  --bg: #1b1f3b;
-  --panel: #2b2f5a;
-  --panel-hi: #3a3f73;
-  --outline: #0e1028;
-  --text: #f4ebd0;
-  --dim: #9a9cc4;
-  --hp: #e8505b;
-  --stamina: #5bd16b;
-  --stamina-dark: #2f8a3c;
-  --water: #4fa3e0;
-  --deep: #5b3fbf;
-  --gold: #f5c542;
-  --xp: #9b6cff;
-  --accent: #ff8a3d;
-  --accent-dark: #b85a1f;
-  --parchment: #f1ddb0;
-  --parchment-edge: #d9bf8a;
-  --ink: #5a3a1e;
-  --on-accent: var(--outline);
-  --modal-mask: rgba(14, 16, 40, 0.75);
-  --canvas-fill: #ffffff;
+  --bg-app: #DFCDBA;
+  --bg-statusbar: #6F4343;
+  --panel-fill: #E6D5BE;
+  --panel-inner: #F2E7D8;
+  --border-dark: #6F4343;
+  --border-darker: #5A3434;
+  --border-soft: #A38C77;
+  --ink: #4B3422;
+  --ink-muted: #78553B;
+  --ink-warm: #B05A2B;
+  --ink-ok: #3E7A44;
+  --cta-gold: #E8AE3E;
+  --cta-gold-hi: #FFE29A;
+  --cta-gold-sh: #C48A25;
+  --badge-bond: #D97852;
+  --bar-track: #C7B299;
+  --bar-hunger: #E38D48;
+  --bar-clean: #5CA8C9;
+  --bar-energy: #6BB36B;
+  --bar-mood: #E27C8F;
+  --room-wall-a: #F3E6D3;
+  --room-wall-b: #EDE0CC;
+  --room-baseboard: #BD928B;
+  --room-floor-a: #D6B08A;
+  --room-floor-b: #C69B74;
 
-  /* 字体与 4 档像素字号（8 / 12 / 16 / 24） */
-  --font-pixel: 'FusionPixel', 'Microsoft YaHei', 'PingFang SC', monospace;
-  --fs-8: 8px;
-  --fs-12: 12px;
-  --fs-16: 16px;
-  --fs-24: 24px;
+  --bg: var(--bg-app);
+  --panel: var(--panel-fill);
+  --panel-hi: var(--panel-inner);
+  --outline: var(--border-dark);
+  --text: var(--ink);
+  --dim: var(--ink-muted);
+  --hp: var(--bar-mood);
+  --stamina: var(--bar-energy);
+  --stamina-dark: var(--ink-ok);
+  --water: var(--bar-clean);
+  --deep: var(--border-darker);
+  --gold: var(--cta-gold);
+  --xp: var(--bar-mood);
+  --accent: var(--cta-gold);
+  --accent-dark: var(--cta-gold-sh);
+  --parchment: var(--panel-fill);
+  --parchment-edge: var(--border-soft);
+  --on-accent: var(--ink);
+  --modal-mask: rgba(111, 67, 67, 0.75);
+  --canvas-fill: var(--panel-inner);
+
+  /* 字体与像素字号（12 / 24） */
+  --font-pixel: 'FusionPixel', monospace;
+  --fs-body: 12px;
+  --fs-hero: 24px;
+  --lh-body: 16px;
+  --lh-hero: 26px;
+  --fs-8: var(--fs-body);
+  --fs-12: var(--fs-body);
+  --fs-16: var(--fs-body);
+  --fs-24: var(--fs-hero);
   --fs-xs: var(--fs-12);
   --fs-s: var(--fs-12);
   --fs-m: var(--fs-16);
@@ -55,15 +84,15 @@
   --sp-4: 16px;
   --sp-6: 24px;
   --shadow-panel: inset 2px 2px 0 var(--panel-hi), 2px 2px 0 var(--outline);
-  --shadow-parch: inset 2px 2px 0 var(--text), 2px 2px 0 var(--outline);
+  --shadow-parch: inset 2px 2px 0 var(--panel-inner), 2px 2px 0 var(--outline);
   --shadow-hard: 2px 2px 0 var(--outline);
-  --shadow-btn: inset 2px 2px 0 var(--parchment), 0 2px 0 var(--accent-dark);
+  --shadow-btn: inset 2px 2px 0 var(--cta-gold-hi), 0 2px 0 var(--cta-gold-sh);
   --shadow-btn-dark: inset 2px 2px 0 var(--panel-hi), 0 2px 0 var(--outline);
-  --shadow-btn-green: inset 2px 2px 0 var(--text), 0 2px 0 var(--stamina-dark);
-  --shadow-btn-danger: inset 2px 2px 0 var(--text), 0 2px 0 var(--outline);
+  --shadow-btn-green: inset 2px 2px 0 var(--panel-inner), 0 2px 0 var(--stamina-dark);
+  --shadow-btn-danger: inset 2px 2px 0 var(--panel-inner), 0 2px 0 var(--outline);
   --radius-none: 0px;
 
-  color-scheme: dark;
+  color-scheme: light;
 
   /* Ionic 全局 CSS 变量覆盖 */
   --ion-background-color: var(--bg);
@@ -72,7 +101,7 @@
   --ion-color-primary: var(--accent);
   --ion-color-primary-contrast: var(--on-accent);
   --ion-color-primary-shade: var(--accent-dark);
-  --ion-color-primary-tint: var(--accent);
+  --ion-color-primary-tint: var(--cta-gold-hi);
   --ion-color-secondary: var(--water);
   --ion-color-secondary-contrast: var(--outline);
   --ion-color-success: var(--stamina);
@@ -81,10 +110,10 @@
   --ion-color-warning-contrast: var(--outline);
   --ion-color-danger: var(--hp);
   --ion-color-danger-contrast: var(--text);
-  --ion-toolbar-background: var(--outline);
+  --ion-toolbar-background: var(--panel-fill);
   --ion-toolbar-color: var(--text);
-  --ion-toolbar-border-color: var(--panel-hi);
-  --ion-tab-bar-background: var(--outline);
+  --ion-toolbar-border-color: var(--border-dark);
+  --ion-tab-bar-background: var(--panel-fill);
   --ion-tab-bar-color: var(--dim);
   --ion-tab-bar-color-selected: var(--text);
   --ion-card-background: var(--panel);
