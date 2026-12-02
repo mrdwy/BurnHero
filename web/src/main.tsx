@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { isStandaloneApp } from './platform';
 import './theme.css';
 
 // 像素字体是 12px 网格：把字号取整到「12 个物理像素」的整数倍，任何屏幕上都不发糊。
@@ -31,6 +32,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>
 );
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isStandaloneApp()) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

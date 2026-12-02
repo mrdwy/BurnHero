@@ -1,0 +1,9 @@
+{
+  "appId": "com.burnhero.app",
+  "appName": "燃脂勇者",
+  "webDir": "dist",
+  "backgroundColor": "#1B1F3B",
+  "server": {
+    "androidScheme": "https"
+  }
+}
