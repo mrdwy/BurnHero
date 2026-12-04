@@ -1,0 +1,194 @@
+.cozy-panel,
+.cozy-list-item,
+.cozy-stat,
+.cozy-section-header,
+.cozy-tabbar {
+  box-sizing: border-box;
+  color: var(--ink);
+  font-family: var(--font-pixel);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.cozy-panel {
+  min-width: 0;
+  padding: 4px;
+  background: var(--panel-fill);
+  border-style: solid;
+  border-color: transparent;
+  border-image-repeat: stretch;
+}
+
+.cozy-panel--plain {
+  border-width: 14px 10px;
+  border-image-source: url('/assets/cozy/ui/panel-plain.png');
+  border-image-slice: 9 6 9 6 fill;
+  border-image-width: 14px 10px;
+}
+
+.cozy-panel--clip {
+  border-width: 22px 10px 14px 10px;
+  border-image-source: url('/assets/cozy/ui/panel-clip.png');
+  border-image-slice: 14 6 9 6 fill;
+  border-image-width: 22px 10px 14px 10px;
+}
+
+.cozy-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--panel-inner);
+  border: 2px solid var(--border-dark);
+}
+
+.cozy-list-item[data-completed='true'] {
+  border-color: var(--border-soft);
+}
+
+.cozy-list-item__icon,
+.cozy-list-item__action img,
+.cozy-tabbar__icon img {
+  display: block;
+  max-width: none;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.cozy-list-item__text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.cozy-list-item__subtitle,
+.cozy-stat__value,
+.cozy-section-header__trailing {
+  color: var(--ink-muted);
+}
+
+.cozy-list-item__action {
+  display: block;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cozy-list-item__action:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.cozy-list-item__action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cozy-list-item__action:focus-visible,
+.cozy-tabbar__tab:focus-visible {
+  outline: 2px solid var(--border-dark);
+  outline-offset: 2px;
+}
+
+.cozy-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cozy-stat__label,
+.cozy-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cozy-stat__track {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  background: var(--bar-track);
+  border: 2px solid var(--border-dark);
+}
+
+.cozy-stat__track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, var(--border-darker) 10px 12px);
+}
+
+.cozy-stat__fill {
+  height: 100%;
+  background: var(--bar-hunger);
+}
+
+.cozy-stat--clean .cozy-stat__fill { background: var(--bar-clean); }
+.cozy-stat--energy .cozy-stat__fill { background: var(--bar-energy); }
+.cozy-stat--mood .cozy-stat__fill { background: var(--bar-mood); }
+
+.cozy-section-header__title {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: normal;
+}
+
+.cozy-tabbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: 64px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--panel-fill);
+  border-top: 4px solid var(--border-dark);
+}
+
+.cozy-tabbar__tab {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 60px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cozy-tabbar__icon {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+}
+
+.cozy-tabbar__tab[aria-current='page'] {
+  background: var(--panel-inner);
+}
+
+.cozy-tabbar__tab[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 8px solid transparent;
+  border-image: url('/assets/cozy/ui/tab-bracket.png') 9 9 9 9 / 8px stretch;
+  image-rendering: pixelated;
+  pointer-events: none;
+}

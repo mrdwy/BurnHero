@@ -7,7 +7,7 @@ export const initialState = (): State => ({
   version: 1,
   profile: null,
   llm: { baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', demo: false },
-  hero: { level: 1, xp: 0, coins: 100, gems: 0, attrs: { str: 5, end: 5, agi: 5, wil: 5 }, streak: 0, title: '新手勇者' },
+  hero: { level: 1, xp: 0, coins: 100, gems: 0, attrs: { str: 5, end: 5, agi: 5, wil: 5 }, streak: 0, title: '小窝新手' },
   days: {},
   inventory: [],
   equipped: {},

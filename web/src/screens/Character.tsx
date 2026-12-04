@@ -45,7 +45,7 @@ export default function Character({ go }: { go: Go }) {
       </div>
 
       <Panel className="row between">
-        <span className="row gold" style={{ gap: 4 }}><Ico n="bolt" s={32} /><span className="fs-l">战力</span></span>
+        <span className="row gold" style={{ gap: 4 }}><Ico n="bolt" s={32} /><span className="fs-l">羁绊</span></span>
         <span className="gold fs-xxl nowrap">{power(s)}</span>
       </Panel>
 
@@ -76,7 +76,7 @@ export default function Character({ go }: { go: Go }) {
           );
         })}
       </div>
-      <span className="small dim center">完成任务有概率掉落装备，掉落后自动穿戴。</span>
+      <span className="small dim center">完成任务有概率获得饰品，获得后自动佩戴。</span>
 
       <Panel className="row between">
         <span>连续打卡 <span className="gold fs-xl">{s.hero.streak}</span> 天</span>

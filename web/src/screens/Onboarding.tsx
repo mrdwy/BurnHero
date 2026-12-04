@@ -30,7 +30,7 @@ export default function Onboarding() {
     <IonPage>
       <IonContent>
         <div className="screen" style={{ paddingBottom: 24 }}>
-      <Panel className="col center"><h1>完善勇者资料</h1><span className="small dim">测量数据已识别，补充基本资料后生成个人计划。</span></Panel>
+      <Panel className="col center"><h1>完善燃宠资料</h1><span className="small dim">测量数据已识别，补充基本资料后生成个人计划。</span></Panel>
       <div className="row between">
         <button className="btn ghost" aria-label="上一个职业" onClick={() => cycle(-1)}>◀</button>
         <Ico n={clsSprite(p.cls, true)} s={128} className="bounce" />
@@ -38,7 +38,7 @@ export default function Onboarding() {
       </div>
       <div className="grid3">
         {CLASSES.map((c) => (
-          <Panel key={c.id} className={'center col ' + (c.id === p.cls ? 'sel' : '')} onClick={() => setP({ ...p, cls: c.id })} style={{ alignItems: 'center', cursor: 'pointer' }}>
+          <Panel key={c.id} className={'center col pressable ' + (c.id === p.cls ? 'sel' : '')} onClick={() => setP({ ...p, cls: c.id })} style={{ alignItems: 'center' }}>
             <Ico n={c.sprite} s={48} />
             <span>{c.name}</span>
             <span className="xs dim">({c.desc})</span>
@@ -46,7 +46,7 @@ export default function Onboarding() {
         ))}
       </div>
       <Panel className="col">
-        <label className="field">昵称<input className="input" value={p.name} placeholder="勇者小白" onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
+        <label className="field">昵称<input className="input" value={p.name} placeholder="小窝主人" onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
         <label className="field">性别
           <div className="tabs">
             <button className={p.sex === 'male' ? 'on' : ''} onClick={() => setP({ ...p, sex: 'male' })}>男</button>

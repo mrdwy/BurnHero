@@ -1,22 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Navigate, Route as RouterRoute, Routes, useLocation } from 'react-router-dom';
 import {
   IonApp,
-  IonLabel,
   IonRouterOutlet,
   IonTabBar,
   IonTabButton,
   IonTabs,
+  IonTabsContext,
   useIonRouter,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { App as CapApp } from '@capacitor/app';
 import { latestAssessment, useStore } from './store';
 import { apiReady } from './validate';
-import { Ico, Modal, Panel, ToastHost, toast } from './components/ui';
+import { Modal, Panel, ToastHost, toast } from './components/ui';
+import { CozyTabBar } from './components/cozy';
+import type { CozyTab } from './components/cozy';
 import Onboarding from './screens/Onboarding';
 import Home from './screens/Home';
-import Character from './screens/Character';
 import Rewards from './screens/Rewards';
 import PlanScreen from './screens/Plan';
 import Record from './screens/Record';
@@ -43,19 +44,19 @@ import {
 export type Route = 'onlineGuild' | 'home' | 'char' | 'record' | 'rewards' | 'plan' | 'meal' | 'import' | 'sleep' | 'settings' | 'body';
 export type Go = (r: Route, arg?: string) => void;
 
-const TAB_ROOTS = new Set(['/', '/home', '/char', '/record', '/rewards', '/plan']);
+const TAB_ROOTS = new Set(['/', '/home', '/record', '/rewards', '/plan']);
 
 const ROUTE_PATH: Record<Route, string> = {
   home: '/home',
-  char: '/char',
+  char: '/home',
   record: '/record',
   rewards: '/rewards',
   plan: '/plan',
   meal: '/record/meal',
   import: '/record/import',
   sleep: '/record/sleep',
-  settings: '/char/settings',
-  onlineGuild: '/char/onlineGuild',
+  settings: '/home/settings',
+  onlineGuild: '/home/onlineGuild',
   body: '/body',
 };
 
@@ -63,11 +64,37 @@ const SUB_ROUTE_FALLBACK: Record<string, string> = {
   '/record/meal': '/record',
   '/record/import': '/record',
   '/record/sleep': '/record',
-  '/char/settings': '/char',
-  '/char/onlineGuild': '/char',
+  '/home/settings': '/home',
+  '/home/onlineGuild': '/home',
+  '/char/settings': '/home',
+  '/char/onlineGuild': '/home',
   '/body': '/plan',
   '/setup/settings': '/',
 };
+
+function AppTabBar({ hidden }: { hidden: boolean }) {
+  const tabs = useContext(IonTabsContext);
+  const { pathname } = useLocation();
+  const selectedTab: CozyTab = pathname === '/record' || pathname.startsWith('/record/')
+    ? 'record'
+    : pathname === '/rewards'
+      ? 'rewards'
+      : pathname === '/plan'
+        ? 'plan'
+        : 'home';
+
+  return (
+    <CozyTabBar
+      slot="bottom"
+      value={selectedTab}
+      style={hidden ? { display: 'none' } : undefined}
+      onChange={(tab) => {
+        hapticTap();
+        tabs.selectTab(tab);
+      }}
+    />
+  );
+}
 
 function AppShell() {
   const state = useStore((s) => s);
@@ -90,7 +117,12 @@ function AppShell() {
       return;
     }
     const base = ROUTE_PATH[r];
-    const target = r === 'meal' && a ? `${base}/${encodeURIComponent(a)}` : base;
+    const target =
+      a === 'from=home'
+        ? `${base}?from=home`
+        : r === 'meal' && a
+          ? `${base}/${encodeURIComponent(a)}`
+          : base;
     if (TAB_ROOTS.has(target)) {
       ionRouter.push(target, 'none', 'replace');
     } else {
@@ -224,7 +256,7 @@ function AppShell() {
                 <BodyCheck
                   key={shareSeq}
                   onSettings={() => go('settings')}
-                  onDone={() => go('plan')}
+                  onDone={() => go('home')}
                 />
               ) : (
                 <Onboarding />
@@ -245,8 +277,10 @@ function AppShell() {
         <IonRouterOutlet>
           <Routes>
             <RouterRoute path="/home" element={<Home go={go} />} />
-            <RouterRoute path="/char" element={<Character go={go} />} />
-            <RouterRoute path="/char/settings" element={<Settings go={go} />} />
+            <RouterRoute path="/home/settings" element={<Settings go={go} backHref="/home" />} />
+            <RouterRoute path="/home/onlineGuild" element={<OnlineGuild go={go} />} />
+            <RouterRoute path="/char" element={<Navigate to="/home" replace />} />
+            <RouterRoute path="/char/settings" element={<Settings go={go} backHref="/home" />} />
             <RouterRoute path="/char/onlineGuild" element={<OnlineGuild go={go} />} />
             <RouterRoute path="/record" element={<Record go={go} />} />
             <RouterRoute path="/record/meal" element={<Meal key={shareSeq} go={go} />} />
@@ -261,37 +295,22 @@ function AppShell() {
                 <BodyCheck
                   key={shareSeq}
                   onSettings={() => go('settings')}
-                  onDone={() => go('plan')}
+                  onDone={() => go('home')}
                   onCancel={() => (ionRouter.canGoBack() ? ionRouter.goBack() : go('plan'))}
                 />
               }
             />
-            <RouterRoute path="/" element={<Navigate to="/plan" replace />} />
-            <RouterRoute path="*" element={<Navigate to="/plan" replace />} />
+            <RouterRoute path="/" element={<Navigate to="/home" replace />} />
+            <RouterRoute path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         </IonRouterOutlet>
-        <IonTabBar slot="bottom" className="hero-tabbar" style={isBodyRoute ? { display: 'none' } : undefined}>
-          <IonTabButton tab="home" href="/home" className="hero-tab-btn" onClick={hapticTap}>
-            <Ico n="sword" s={24} />
-            <IonLabel>任务</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="char" href="/char" className="hero-tab-btn" onClick={hapticTap}>
-            <Ico n="helmet" s={24} />
-            <IonLabel>角色</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="record" href="/record" className="hero-tab-btn plus-tab" onClick={hapticTap}>
-            <span className="fs-l" style={{ lineHeight: 1 }}>＋</span>
-            <IonLabel>记录</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="rewards" href="/rewards" className="hero-tab-btn" onClick={hapticTap}>
-            <Ico n="chest" s={24} />
-            <IonLabel>奖励</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="plan" href="/plan" className="hero-tab-btn" onClick={hapticTap}>
-            <Ico n="scroll" s={24} />
-            <IonLabel>计划</IonLabel>
-          </IonTabButton>
+        <IonTabBar slot="bottom" aria-hidden="true" style={{ display: 'none' }}>
+          <IonTabButton tab="home" href="/home" />
+          <IonTabButton tab="record" href="/record" />
+          <IonTabButton tab="rewards" href="/rewards" />
+          <IonTabButton tab="plan" href="/plan" />
         </IonTabBar>
+        <AppTabBar hidden={isBodyRoute} />
       </IonTabs>
       {incomingShared && incomingShared.length === 1 && (
         <Modal onClose={() => setIncomingShared(null)}>

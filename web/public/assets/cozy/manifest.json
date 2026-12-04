@@ -1,0 +1,628 @@
+{
+  "version": 1,
+  "designRef": "review/pet-art/design/design-spec.md",
+  "baseViewport": {
+    "width": 390,
+    "height": 844
+  },
+  "palette": {
+    "bgApp": "#DFCDBA",
+    "bgStatusbar": "#6F4343",
+    "panelFill": "#E6D5BE",
+    "panelInner": "#F2E7D8",
+    "borderDark": "#6F4343",
+    "borderDarker": "#5A3434",
+    "borderSoft": "#A38C77",
+    "ink": "#4B3422",
+    "inkMuted": "#78553B",
+    "inkWarm": "#B05A2B",
+    "inkOk": "#3E7A44",
+    "ctaGold": "#E8AE3E",
+    "ctaGoldHi": "#FFE29A",
+    "ctaGoldSh": "#C48A25",
+    "badgeBond": "#D97852",
+    "barTrack": "#C7B299",
+    "barHunger": "#E38D48",
+    "barClean": "#5CA8C9",
+    "barEnergy": "#6BB36B",
+    "barMood": "#E27C8F"
+  },
+  "ui": {
+    "panel-plain.png": {
+      "size": [
+        47,
+        80
+      ],
+      "nineSlice": {
+        "top": 9,
+        "right": 6,
+        "bottom": 9,
+        "left": 6
+      },
+      "borderWidth": [
+        14,
+        10,
+        14,
+        10
+      ],
+      "use": "通用羊皮纸木框卡片"
+    },
+    "panel-clip.png": {
+      "size": [
+        87,
+        81
+      ],
+      "nineSlice": {
+        "top": 14,
+        "right": 6,
+        "bottom": 9,
+        "left": 6
+      },
+      "borderWidth": [
+        22,
+        10,
+        14,
+        10
+      ],
+      "use": "带顶部木夹的概览/计划卡片"
+    },
+    "btn-norm.png": {
+      "size": [
+        40,
+        27
+      ],
+      "nineSlice": {
+        "top": 6,
+        "right": 6,
+        "bottom": 6,
+        "left": 6
+      },
+      "borderWidth": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "use": "通用宽按钮正常态（去除了原图 PLAY 字）"
+    },
+    "btn-press.png": {
+      "size": [
+        40,
+        25
+      ],
+      "nineSlice": {
+        "top": 6,
+        "right": 6,
+        "bottom": 6,
+        "left": 6
+      },
+      "borderWidth": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "use": "通用宽按钮按下态"
+    },
+    "tab-bracket.png": {
+      "size": [
+        24,
+        25
+      ],
+      "nineSlice": {
+        "top": 9,
+        "right": 9,
+        "bottom": 9,
+        "left": 9
+      },
+      "borderWidth": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "use": "底部 Tab 当前选中四角框"
+    },
+    "bar-track.png": {
+      "size": [
+        24,
+        6
+      ],
+      "nineSlice": {
+        "top": 1,
+        "right": 1,
+        "bottom": 1,
+        "left": 1
+      },
+      "borderWidth": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "use": "像素状态进度条底槽"
+    },
+    "sq-play-tan.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        28,
+        28
+      ],
+      "use": "方形开始按钮（▶）"
+    },
+    "sq-plus-tan.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        28,
+        28
+      ],
+      "use": "方形加号按钮（＋）"
+    },
+    "sq-plus-cream.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        22,
+        22
+      ],
+      "use": "米色方形加号按钮（体重+）"
+    },
+    "sq-plus-brown.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        20,
+        20
+      ],
+      "use": "顶栏记录图标（＋）"
+    },
+    "sq-minus-cream.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        22,
+        22
+      ],
+      "use": "米色方形减号按钮（体重-）"
+    },
+    "sq-check-cream.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        28,
+        28
+      ],
+      "use": "已完成打勾方形按钮（✓）"
+    },
+    "sq-check-brown.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        28,
+        28
+      ],
+      "use": "棕色打勾/保存按钮（✓）"
+    },
+    "sq-dollar-tan.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        28,
+        28
+      ],
+      "use": "兑换按钮图标（$）"
+    },
+    "sq-cross-cream.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        28,
+        28
+      ],
+      "use": "关闭/取消按钮（×）"
+    },
+    "sq-quest-cream.png": {
+      "size": [
+        14,
+        14
+      ],
+      "displaySize": [
+        28,
+        28
+      ],
+      "use": "帮助/说明按钮（?）"
+    },
+    "cat-bubble-cream.png": {
+      "size": [
+        21,
+        18
+      ],
+      "use": "小窝 Tab 图标 / 提示栏猫头气泡"
+    },
+    "cat-bubble-yellow.png": {
+      "size": [
+        21,
+        18
+      ],
+      "use": "首页宠物日记气泡图标 / 5 状态页顶栏图标"
+    }
+  },
+  "icons": {
+    "paw-gold.png": {
+      "size": [
+        16,
+        16
+      ],
+      "use": "奖励 Tab / 成就徽章 / 顶栏图标"
+    },
+    "paw-blue.png": {
+      "size": [
+        16,
+        16
+      ],
+      "use": "成就徽章（喝水达人）"
+    },
+    "paw-pink.png": {
+      "size": [
+        16,
+        16
+      ],
+      "use": "成就徽章（早睡作息）"
+    },
+    "paw-grey.png": {
+      "size": [
+        16,
+        16
+      ],
+      "use": "未解锁成就徽章"
+    },
+    "coin.png": {
+      "size": [
+        16,
+        16
+      ],
+      "use": "爪印币小金币"
+    },
+    "footprint.png": {
+      "size": [
+        16,
+        16
+      ],
+      "custom": true,
+      "use": "日常散步 / 同步步数脚印图标"
+    },
+    "camera.png": {
+      "size": [
+        16,
+        16
+      ],
+      "custom": true,
+      "use": "导入运动/手环截图相机图标"
+    },
+    "vitamin.png": {
+      "size": [
+        16,
+        16
+      ],
+      "use": "体重记录/营养图标"
+    },
+    "tab-plus.png": {
+      "size": [
+        16,
+        16
+      ],
+      "use": "＋记录 Tab 图标"
+    },
+    "tab-check.png": {
+      "size": [
+        16,
+        16
+      ],
+      "use": "计划 Tab 图标"
+    },
+    "cat-bag.png": {
+      "size": [
+        32,
+        43
+      ],
+      "use": "记一餐猫粮袋插图"
+    },
+    "can-pink.png": {
+      "size": [
+        18,
+        18
+      ],
+      "use": "商店鲜鱼罐头图标"
+    },
+    "drumstick.png": {
+      "size": [
+        24,
+        23
+      ],
+      "use": "计划午餐图标"
+    },
+    "apple.png": {
+      "size": [
+        20,
+        25
+      ],
+      "use": "计划早餐图标"
+    }
+  },
+  "room": {
+    "stageSize": [
+      358,
+      248
+    ],
+    "isometricSlope": "2:1",
+    "items": {
+      "room-bg.png": {
+        "size": [
+          358,
+          248
+        ],
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "use": "45° 等距立体房间底图（两面墙+菱形木地板+切面）"
+      },
+      "window-cream.png": {
+        "size": [
+          61,
+          95
+        ],
+        "x": 192,
+        "y": 32,
+        "displaySize": [
+          54,
+          84
+        ],
+        "wall": "right",
+        "z": 1,
+        "use": "右墙奶油窗户"
+      },
+      "poster-plant.png": {
+        "size": [
+          39,
+          89
+        ],
+        "x": 264,
+        "y": 62,
+        "displaySize": [
+          32,
+          73
+        ],
+        "wall": "right",
+        "z": 1,
+        "use": "右墙植物挂画"
+      },
+      "poster-stripes.png": {
+        "size": [
+          41,
+          63
+        ],
+        "x": 128,
+        "y": 36,
+        "displaySize": [
+          36,
+          55
+        ],
+        "wall": "left",
+        "z": 1,
+        "use": "左墙条纹挂画"
+      },
+      "shelf-wood.png": {
+        "size": [
+          100,
+          128
+        ],
+        "x": 50,
+        "y": 62,
+        "displaySize": [
+          82,
+          105
+        ],
+        "wall": "left",
+        "z": 2,
+        "use": "左墙木质三层架"
+      },
+      "plant-small.png": {
+        "size": [
+          23,
+          29
+        ],
+        "x": 82,
+        "y": 46,
+        "displaySize": [
+          23,
+          29
+        ],
+        "z": 3,
+        "use": "木架顶小盆栽"
+      },
+      "plant-tall.png": {
+        "size": [
+          45,
+          108
+        ],
+        "x": 184,
+        "y": 52,
+        "displaySize": [
+          40,
+          96
+        ],
+        "z": 3,
+        "use": "房间后角高盆栽"
+      },
+      "cat-tree-cream.png": {
+        "size": [
+          64,
+          110
+        ],
+        "x": 238,
+        "y": 76,
+        "displaySize": [
+          58,
+          100
+        ],
+        "z": 4,
+        "use": "右侧奶油高猫爬架"
+      },
+      "bed-blue.png": {
+        "size": [
+          110,
+          82
+        ],
+        "x": 62,
+        "y": 138,
+        "displaySize": [
+          88,
+          66
+        ],
+        "z": 4,
+        "use": "左前侧浅蓝软猫窝"
+      },
+      "bowl-water-blue.png": {
+        "size": [
+          43,
+          37
+        ],
+        "x": 236,
+        "y": 154,
+        "displaySize": [
+          34,
+          29
+        ],
+        "z": 5,
+        "use": "右前侧蓝水盆"
+      },
+      "bowl-food-blue.png": {
+        "size": [
+          43,
+          37
+        ],
+        "x": 208,
+        "y": 172,
+        "displaySize": [
+          34,
+          29
+        ],
+        "z": 5,
+        "use": "右前侧蓝食盆"
+      },
+      "yarn-blue.png": {
+        "size": [
+          22,
+          20
+        ],
+        "x": 176,
+        "y": 196,
+        "displaySize": [
+          20,
+          18
+        ],
+        "z": 6,
+        "use": "地板蓝毛线球"
+      },
+      "yarn-green.png": {
+        "size": [
+          22,
+          20
+        ],
+        "x": 176,
+        "y": 196,
+        "displaySize": [
+          20,
+          18
+        ],
+        "z": 6,
+        "use": "备用绿毛线球（开心互动）"
+      }
+    }
+  },
+  "pet": {
+    "sheet": "pochi-sheet.png",
+    "sheetSize": [
+      896,
+      64
+    ],
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frameCount": 14,
+    "stagePlacement": {
+      "x": 148,
+      "y": 128,
+      "displaySize": [
+        64,
+        64
+      ],
+      "z": 7,
+      "shadowCenter": [
+        180,
+        182
+      ]
+    },
+    "animations": {
+      "idle": {
+        "start": 0,
+        "end": 1,
+        "frameRate": 2,
+        "repeat": -1,
+        "placeholder": true,
+        "note": "Row2 帧0~1 去除四周放射线占位；Paid 版可替换为原生 Idle"
+      },
+      "eat": {
+        "start": 2,
+        "end": 3,
+        "frameRate": 4,
+        "repeat": -1,
+        "placeholder": true,
+        "note": "Row2 帧0~1 张嘴帧（配合食盆展示）；Paid 版可替换为原生 Eating"
+      },
+      "sleep": {
+        "start": 4,
+        "end": 7,
+        "frameRate": 3,
+        "repeat": -1,
+        "placeholder": false,
+        "note": "原生 4 帧睡觉+Zzz"
+      },
+      "happy": {
+        "start": 8,
+        "end": 9,
+        "frameRate": 4,
+        "repeat": -1,
+        "placeholder": false,
+        "note": "原生 2 帧举爪欢呼"
+      },
+      "miss": {
+        "start": 10,
+        "end": 13,
+        "frameRate": 4,
+        "repeat": -1,
+        "placeholder": false,
+        "note": "原生 4 帧捂脸流泪"
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { saveSession } from '../session';
 
 const ACCOUNT = /^([^\s@]+@[^\s@]+\.[^\s@]+|\+?[1-9]\d{7,14})$/;
 
-// 首屏：注册或登录勇者账号。成功后进入 API 配置和身体评估。
+// 首屏：注册或登录小窝账号。成功后进入 API 配置和身体评估。
 export default function Auth() {
   const [mode, setMode] = useState<'login' | 'register'>('register');
   const [login, setLogin] = useState('');
@@ -42,18 +42,18 @@ export default function Auth() {
       <IonContent>
         <div className="screen" style={{ paddingBottom: 24 }}>
       <Panel className="col center">
-        <h1>燃脂勇者</h1>
-        <span className="small dim">{register ? '先创建勇者账号，打卡和战队数据会跟着账号走。' : '欢迎回来，登录后继续冒险。'}</span>
+        <h1>燃宠</h1>
+        <span className="small dim">{register ? '先创建燃宠账号，打卡和战队数据会跟着账号走。' : '欢迎回来，登录后继续陪伴小宠。'}</span>
       </Panel>
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={register} className={register ? 'on' : ''} onClick={() => { setMode('register'); setError(''); }}>注册</button>
         <button role="tab" aria-selected={!register} className={!register ? 'on' : ''} onClick={() => { setMode('login'); setError(''); }}>登录</button>
       </div>
       <form className="panel col g8" onSubmit={(e) => { e.preventDefault(); if (valid && !busy) void submit(); }}>
-        <Title icon="helmet">{register ? '注册勇者账号' : '登录'}</Title>
+        <Title icon="helmet">{register ? '注册燃宠账号' : '登录'}</Title>
         <label className="col">账号<input className="input" value={login} autoComplete="username" inputMode="email" placeholder="邮箱或手机号" onChange={(e) => setLogin(e.target.value)} /></label>
         <label className="col">密码<input className="input" type="password" value={password} autoComplete={register ? 'new-password' : 'current-password'} placeholder="至少 10 位" onChange={(e) => setPassword(e.target.value)} /></label>
-        {register && <label className="col">昵称（可选）<input className="input" value={name} maxLength={24} placeholder="勇者" onChange={(e) => setName(e.target.value)} /></label>}
+        {register && <label className="col">昵称（可选）<input className="input" value={name} maxLength={24} placeholder="小主" onChange={(e) => setName(e.target.value)} /></label>}
         {login && !ACCOUNT.test(account) && <span className="small dim">请输入邮箱，或带区号的手机号</span>}
         {password && password.length < 10 && <span className="small dim">密码至少 10 位</span>}
         {error && <div role="alert" className="err">{error}</div>}

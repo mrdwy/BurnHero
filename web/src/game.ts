@@ -16,7 +16,7 @@ const questAttr = (q: Quest): Attr =>
 
 export const MEAL_LABEL: Record<MealSlot, string> = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', snack: '加餐' };
 
-// ---------- 装备 / 商店 ----------
+// ---------- 饰品 / 商店 ----------
 export interface Item {
   id: string;
   name: string;
@@ -38,10 +38,18 @@ export const ITEMS: Record<string, Item> = {
 export const RARITY_LABEL = { common: '普通', rare: '稀有', epic: '史诗', legend: '传说' };
 export const RARITY_COLOR = { common: 'var(--dim)', rare: 'var(--water)', epic: 'var(--xp)', legend: 'var(--accent)' };
 
+export const COZY_SHOP = [
+  { id: 'cozy-cat-tree', name: '奶油高猫爬架', desc: '奶油色猫爬架', cost: 120, icon: '/assets/cozy/room/cat-tree-cream.png', width: 64, height: 110 },
+  { id: 'cozy-bed', name: '浅蓝软猫窝', desc: '浅蓝色柔软猫窝', cost: 80, icon: '/assets/cozy/room/bed-blue.png', width: 110, height: 82 },
+  { id: 'cozy-yarn', name: '海盐毛线球', desc: '海盐蓝毛线玩具', cost: 40, icon: '/assets/cozy/room/yarn-blue.png', width: 66, height: 60 },
+  { id: 'cozy-fish-can', name: '鲜鱼营养罐头', desc: '鲜鱼营养小罐头', cost: 25, icon: '/assets/cozy/icons/can-pink.png', width: 54, height: 54 },
+];
+
 export const SHOP = [
   { id: 'rest', name: '休息日券', desc: '一天不做运动任务也不断连续打卡', cost: 300, icon: 'scroll' },
   { id: 'cheat', name: '放纵餐券', desc: '一顿饭不计入热量考核', cost: 800, icon: 'meal' },
   { id: 'skin', name: '火焰骑士皮肤', desc: '角色换上火焰配色', cost: 1500, icon: 'knight' },
+  ...COZY_SHOP,
 ];
 
 // ---------- 任务进度 ----------
@@ -133,8 +141,8 @@ function titleFor(s: State) {
   if (st >= 30) return '钢铁意志';
   if (st >= 14) return '自律新星';
   if (st >= 7) return '坚持者';
-  if (s.hero.level >= 5) return '见习骑士';
-  return '新手勇者';
+  if (s.hero.level >= 5) return '暖心伙伴';
+  return '小窝新手';
 }
 
 export function claimQuest(id: string): RewardResult | null {
@@ -195,10 +203,10 @@ export function bossCheckIn(): RewardResult | null {
       s.boss.done = true;
       s.hero.gems += 5;
       res = grant(s, 150, 300, 'wil', 1);
-      res.title = `击败 BOSS：${s.boss.name}（传说宝箱）`;
+      res.title = `完成旅程：${s.boss.name}（传说宝箱）`;
     } else {
       res = grant(s, 10, 5, 'wil', 0);
-      res.title = `BOSS 挑战 ${s.boss.progress}/${s.boss.days}`;
+      res.title = `旅程打卡 ${s.boss.progress}/${s.boss.days}`;
     }
   });
   return res;
@@ -212,14 +220,14 @@ export function badges(s: State) {
   const waterDays = days.filter((d) => d.water >= 8).length;
   const claimed = days.reduce((n, d) => n + d.quests.filter((q) => q.claimed).length, 0);
   return [
-    { name: '初次出征', icon: 'sword', ok: claimed >= 1 },
+    { name: '初次照顾', icon: 'sword', ok: claimed >= 1 },
     { name: '减重2kg', icon: 'scale', ok: lost >= 2 },
     { name: '减重5kg', icon: 'scale', ok: lost >= 5 },
     { name: '七日连胜', icon: 'bolt', ok: s.hero.streak >= 7 },
     { name: '万步行者', icon: 'boot', ok: maxSteps >= 10000 },
     { name: '饮水大师', icon: 'water', ok: waterDays >= 7 },
     { name: '任务达人', icon: 'star', ok: claimed >= 30 },
-    { name: '屠魔者', icon: 'skull', ok: !!s.boss?.done },
+    { name: '旅程达人', icon: 'skull', ok: !!s.boss?.done },
   ];
 }
 
@@ -227,7 +235,7 @@ export function sleepEffect(d: DayLog) {
   const m = d.health?.total_min;
   if (m == null) return null;
   if (m < 420) return { name: '疲惫', good: false, text: `睡眠不足 7 小时，今日任务强度 -20%` };
-  return { name: '精力充沛', good: true, text: '睡眠充足，今日战力获取 +10%' };
+  return { name: '精力充沛', good: true, text: '睡眠充足，今日羁绊获取 +10%' };
 }
 
 export const todayTotals = (s: State) => {

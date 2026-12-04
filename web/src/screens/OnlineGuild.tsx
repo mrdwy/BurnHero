@@ -246,7 +246,7 @@ export default function OnlineGuild({ go: _go }: { go?: Go } = {}) {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/char" text="" />
+            <IonBackButton defaultHref="/home" text="" />
           </IonButtons>
           <IonTitle>线上战队</IonTitle>
         </IonToolbar>
@@ -390,13 +390,13 @@ export default function OnlineGuild({ go: _go }: { go?: Go } = {}) {
               {boss && (
                 <>
                   <p>
-                    本周 BOSS 剩余 {boss.remaining.toFixed(1)} / {boss.hp}
+                    本周旅程剩余 {boss.remaining.toFixed(1)} / {boss.hp}
                   </p>
-                  {btn("结算本周 BOSS", async () => {
+                  {btn("结算本周旅程", async () => {
                     const r = await (
                       await request(s, `/boss/${boss.week}/settle`, "POST", {})
                     ).json();
-                    notice(`本周奖励 ${r.coins} 金币`);
+                    notice(`本周奖励 ${r.coins} 爪印币`);
                     await refresh(s);
                   })}
                 </>
